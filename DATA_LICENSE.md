@@ -10,7 +10,7 @@ License text: <https://creativecommons.org/licenses/by/4.0/legalcode>
 
 Suggested attribution:
 
-> Jianwei Zhang, *ABAQUS Bridge Atlas* (2026), CC BY 4.0.
+> David Zhang, *ABAQUS Bridge Atlas* (2026), CC BY 4.0.
 
 ## Code
 
