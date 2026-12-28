@@ -1,0 +1,37 @@
+{
+  "project": {
+    "name": "300 m main span cable-stayed bridge",
+    "description": "Three-span cable-stayed bridge, 100 + 300 + 100 m, two pylons, 30 m deck."
+  },
+  "bridge": {
+    "type": "cable_stayed",
+    "spans_m": [100, 300, 100],
+    "deck_width_m": 30.0,
+    "deck_depth_m": 3.0,
+    "deck_edge_width_m": 0.8,
+    "transverse_beam_width_m": 0.35,
+    "transverse_beam_depth_m": 1.2,
+    "transverse_spacing_m": 10.0,
+    "elements_per_span": 10,
+    "pylon_height_above_deck_m": 60.0,
+    "pylon_leg_offset_m": 1.0,
+    "pylon_width_m": 1.6,
+    "pylon_depth_m": 1.6,
+    "cables_per_side_per_pylon": 5,
+    "cable_area_m2": 0.006,
+    "cable_E_Pa": 195000000000.0,
+    "cable_density_kg_m3": 7850.0,
+    "pier_height_m": 8.0,
+    "bearing_height_m": 0.2,
+    "bearing_vertical_stiffness_N_per_m": 2000000000.0,
+    "material_type": "concrete",
+    "material_name": "C50",
+    "E_Pa": 34500000000.0,
+    "nu": 0.2,
+    "density_kg_m3": 2500.0,
+    "alpha_per_K": 1e-05,
+    "zero_temperature_K": 20.0,
+    "live_load_total_N": 500000.0
+  },
+  "analysis": {"types": ["static", "modal"], "modal_modes": 10, "moving_load": false}
+}

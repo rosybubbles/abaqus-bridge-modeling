@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-28T02:55:07Z",
+  "archetype": "truss",
+  "generator": "generate_truss",
+  "concept_ids": [
+    "archetype_truss",
+    "el_t3d2",
+    "sec_truss",
+    "con_bearing_expansion",
+    "an_buckle",
+    "an_static"
+  ],
+  "source_ids": [
+    "M0008",
+    "M0042",
+    "M0047",
+    "S1140"
+  ],
+  "rule_ids": [
+    "R001",
+    "R002",
+    "R003",
+    "R009",
+    "R014",
+    "R026",
+    "R027",
+    "R028",
+    "R038",
+    "R046",
+    "R058",
+    "R059",
+    "R063",
+    "R064",
+    "R065"
+  ],
+  "assumptions": [
+    "Pin-jointed 3D truss with T3D2 members; deck is a separate beam grillage connected to the bottom chord nodes.",
+    "Left bottom-chord nodes are pinned in x, y, z; right nodes are rollers restraining y and z.",
+    "Panel count is rounded from the requested panel length; actual panel length is L / n_panels.",
+    "Gusset stiffness, secondary bending and local buckling require a shell/solid submodel."
+  ],
+  "unknowns": [
+    "member section schedule",
+    "gusset detail",
+    "lateral bracing layout"
+  ]
+}

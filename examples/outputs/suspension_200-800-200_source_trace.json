@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-28T02:55:07Z",
+  "archetype": "suspension",
+  "generator": "generate_suspension",
+  "concept_ids": [
+    "archetype_suspension",
+    "el_t3d2",
+    "sec_truss",
+    "el_b31",
+    "con_anchor",
+    "an_static",
+    "pit_nonlinear_geometry"
+  ],
+  "source_ids": [
+    "M0008",
+    "M0013",
+    "M0047",
+    "S1066",
+    "S0849",
+    "S0744"
+  ],
+  "rule_ids": [
+    "R001",
+    "R002",
+    "R003",
+    "R009",
+    "R014",
+    "R026",
+    "R027",
+    "R028",
+    "R038",
+    "R046",
+    "R058",
+    "R059",
+    "R063",
+    "R064",
+    "R065"
+  ],
+  "assumptions": [
+    "Three-span suspension bridge with two towers and ground anchorages at the deck ends.",
+    "Main cable and hangers are tension-only T3D2 elements; main cable profile is parabolic in the main span and linear in side spans.",
+    "Hangers below deck level near the anchorages are omitted because they would be slack/physically below the deck.",
+    "Deck is a two-edge-girder grillage; towers are vertical beam legs with cross beams.",
+    "Cable sag, anchor position and tower height must be calibrated against the real bridge; NLGEOM is enabled."
+  ],
+  "unknowns": [
+    "main cable unstressed length",
+    "actual sag",
+    "anchor elevation",
+    "tower saddle details"
+  ]
+}

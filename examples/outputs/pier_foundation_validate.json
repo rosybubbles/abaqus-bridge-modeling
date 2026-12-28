@@ -1,0 +1,33 @@
+{
+  "file": "examples/outputs/pier_foundation.inp",
+  "errors": [],
+  "warnings": [],
+  "info": [],
+  "stats": {
+    "nodes": 82,
+    "elements": 85,
+    "element_types": {
+      "B31": 33,
+      "SPRINGA": 52
+    },
+    "materials": 1,
+    "sections": 3,
+    "springs": 3,
+    "equations": 0,
+    "steps": 3,
+    "node_sets": 2,
+    "element_sets": 6,
+    "fixed_nodes": 52,
+    "components": 1,
+    "element_sets_used": [
+      "CAP_BEAM",
+      "PIER_COL",
+      "PILE",
+      "SOIL_X",
+      "SOIL_Y",
+      "SOIL_Z"
+    ]
+  },
+  "units": "SI (m, kg, s, N, Pa)",
+  "ok": true
+}

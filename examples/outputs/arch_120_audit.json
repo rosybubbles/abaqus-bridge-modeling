@@ -1,0 +1,48 @@
+{
+  "file": "examples/outputs/arch_120.inp",
+  "spec": "examples/outputs/arch_120_spec_used.json",
+  "status": "pass",
+  "errors": [],
+  "warnings": [],
+  "info": [
+    {
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (3e+05 N)"
+    }
+  ],
+  "metrics": {
+    "total_mass_kg": 1656169.9465699818,
+    "total_weight_N": 16247027.175851522,
+    "applied_cload_sum_N": -300000.0,
+    "rise_span_ratio": 0.2,
+    "validator_errors": 0,
+    "validator_warnings": 0,
+    "fixed_nodes": 8,
+    "spring_elements": 4
+  },
+  "checks": [
+    {
+      "level": "info",
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "level": "info",
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "level": "info",
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (3e+05 N)"
+    }
+  ]
+}

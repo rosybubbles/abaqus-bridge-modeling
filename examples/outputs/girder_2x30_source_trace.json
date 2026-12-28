@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-28T02:55:07Z",
+  "archetype": "girder_grillage",
+  "generator": "generate_girder",
+  "concept_ids": [
+    "archetype_girder",
+    "el_b31",
+    "el_springa",
+    "sec_beam_rect",
+    "con_bearing_fixed",
+    "con_bearing_expansion",
+    "load_gravity",
+    "an_static"
+  ],
+  "source_ids": [
+    "M0042",
+    "M0014",
+    "M0047",
+    "S1004",
+    "S0781"
+  ],
+  "rule_ids": [
+    "R001",
+    "R002",
+    "R003",
+    "R009",
+    "R014",
+    "R026",
+    "R027",
+    "R028",
+    "R038",
+    "R046",
+    "R058",
+    "R059",
+    "R063",
+    "R064",
+    "R065"
+  ],
+  "assumptions": [
+    "Deck is represented by a 3D beam grillage with equivalent rectangular sections.",
+    "Longitudinal fixed bearing is at the left abutment; all other bearings restrain transverse translation only.",
+    "Piers are fixed at the base; pier caps are beam elements at bearing-seat level.",
+    "Live load is a nodal patch at the centre of the longest span."
+  ],
+  "unknowns": []
+}

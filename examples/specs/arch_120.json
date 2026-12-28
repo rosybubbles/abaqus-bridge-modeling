@@ -1,0 +1,38 @@
+{
+  "project": {
+    "name": "120 m deck arch bridge",
+    "description": "Single-span deck arch, 120 m span, 24 m rise, 12 m deck, spandrel columns."
+  },
+  "bridge": {
+    "type": "arch",
+    "spans_m": [120],
+    "deck_width_m": 12.0,
+    "deck_depth_m": 1.2,
+    "deck_edge_width_m": 0.8,
+    "transverse_beam_width_m": 0.35,
+    "transverse_beam_depth_m": 1.0,
+    "arch_rise_m": 24.0,
+    "arch_clearance_m": 1.5,
+    "arch_type": "deck",
+    "arch_rib_offset_m": 0.5,
+    "arch_rib_width_m": 0.8,
+    "arch_rib_depth_m": 1.2,
+    "spandrel_column_width_m": 0.6,
+    "spandrel_column_depth_m": 0.6,
+    "arch_brace_width_m": 0.4,
+    "arch_brace_depth_m": 0.6,
+    "elements_per_span": 16,
+    "pier_height_m": 8.0,
+    "bearing_height_m": 0.2,
+    "bearing_vertical_stiffness_N_per_m": 2000000000.0,
+    "material_type": "concrete",
+    "material_name": "C50",
+    "E_Pa": 34500000000.0,
+    "nu": 0.2,
+    "density_kg_m3": 2500.0,
+    "alpha_per_K": 1e-05,
+    "zero_temperature_K": 20.0,
+    "live_load_total_N": 300000.0
+  },
+  "analysis": {"types": ["static", "modal"], "modal_modes": 8}
+}

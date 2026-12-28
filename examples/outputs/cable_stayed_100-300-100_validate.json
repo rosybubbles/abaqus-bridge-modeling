@@ -1,0 +1,34 @@
+{
+  "file": "examples/outputs/cable_stayed_100-300-100.inp",
+  "errors": [],
+  "warnings": [],
+  "info": [],
+  "stats": {
+    "nodes": 154,
+    "elements": 247,
+    "element_types": {
+      "B31": 199,
+      "SPRINGA": 8,
+      "T3D2": 40
+    },
+    "materials": 2,
+    "sections": 5,
+    "springs": 1,
+    "equations": 10,
+    "steps": 3,
+    "node_sets": 2,
+    "element_sets": 6,
+    "fixed_nodes": 8,
+    "components": 1,
+    "element_sets_used": [
+      "BEARING_SPRINGS",
+      "DECK_LONG",
+      "DECK_TRANS",
+      "PYLON",
+      "PYLON_CROSS",
+      "STAY_CABLES"
+    ]
+  },
+  "units": "SI (m, kg, s, N, Pa)",
+  "ok": true
+}

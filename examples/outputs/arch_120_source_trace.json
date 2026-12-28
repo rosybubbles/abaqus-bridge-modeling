@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-28T02:55:07Z",
+  "archetype": "arch",
+  "generator": "generate_arch",
+  "concept_ids": [
+    "archetype_arch",
+    "el_b31",
+    "el_t3d2",
+    "sec_beam_rect",
+    "con_arch_springing",
+    "an_buckle",
+    "an_static"
+  ],
+  "source_ids": [
+    "M0042",
+    "M0008",
+    "M0040",
+    "S0772",
+    "S0386",
+    "S0626"
+  ],
+  "rule_ids": [
+    "R001",
+    "R002",
+    "R003",
+    "R009",
+    "R014",
+    "R026",
+    "R027",
+    "R028",
+    "R038",
+    "R046",
+    "R058",
+    "R059",
+    "R063",
+    "R064",
+    "R065"
+  ],
+  "assumptions": [
+    "Single-span deck arch with parabolic ribs; deck is a two-edge-girder grillage at z = rise + clearance.",
+    "Arch springings are fixed; deck ends are supported on vertical bearing springs with transverse restraint and one longitudinal fixed end.",
+    "Deck arch uses spandrel columns; tied arch uses tension-only hangers. Both retain deck end supports for model stability.",
+    "Rib cross braces are provided every fourth station; local plate buckling and masonry backfill are not modeled."
+  ],
+  "unknowns": [
+    "actual arch axis",
+    "rib section variation",
+    "abutment stiffness",
+    "backfill interaction"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "project": {
+    "name": "800 m main span suspension bridge",
+    "description": "Three-span suspension bridge, 200 + 800 + 200 m, two towers, 28 m deck."
+  },
+  "bridge": {
+    "type": "suspension",
+    "spans_m": [200, 800, 200],
+    "deck_width_m": 28.0,
+    "deck_depth_m": 3.0,
+    "deck_edge_width_m": 0.8,
+    "transverse_beam_width_m": 0.35,
+    "transverse_beam_depth_m": 1.2,
+    "elements_per_span": 12,
+    "tower_height_above_deck_m": 100.0,
+    "tower_leg_offset_m": 1.5,
+    "tower_width_m": 2.0,
+    "tower_depth_m": 2.0,
+    "sag_ratio": 0.1,
+    "anchor_z_m": -1.0,
+    "main_cable_area_m2": 0.35,
+    "hanger_area_m2": 0.008,
+    "cable_E_Pa": 195000000000.0,
+    "cable_density_kg_m3": 7850.0,
+    "pier_height_m": 10.0,
+    "bearing_height_m": 0.2,
+    "bearing_vertical_stiffness_N_per_m": 2000000000.0,
+    "material_type": "concrete",
+    "material_name": "C50",
+    "E_Pa": 34500000000.0,
+    "nu": 0.2,
+    "density_kg_m3": 2500.0,
+    "alpha_per_K": 1e-05,
+    "zero_temperature_K": 20.0,
+    "live_load_total_N": 500000.0
+  },
+  "analysis": {"types": ["static", "modal"], "modal_modes": 10}
+}

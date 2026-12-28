@@ -1,0 +1,3 @@
+# Core generators, linter, auditor, search, and graph builder use only the Python standard library.
+# Optional: required only by scripts/extract_evidence.py to rebuild evidence excerpts from OA PDFs.
+pypdf>=4.0

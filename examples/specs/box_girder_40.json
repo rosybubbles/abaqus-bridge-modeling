@@ -1,0 +1,34 @@
+{
+  "project": {
+    "name": "40 m single-cell box girder",
+    "description": "Simply supported single-cell prestressed concrete box girder, 12 m top width, 6 m bottom width."
+  },
+  "bridge": {
+    "type": "box_girder",
+    "spans_m": [40],
+    "deck_width_m": 12.0,
+    "bottom_width_m": 6.0,
+    "girder_depth_m": 2.5,
+    "top_thickness_m": 0.25,
+    "bottom_thickness_m": 0.25,
+    "web_thickness_m": 0.35,
+    "cantilever_thickness_m": 0.2,
+    "diaphragm_thickness_m": 0.3,
+    "elements_per_span": 12,
+    "pier_height_m": 8.0,
+    "pier_width_m": 1.8,
+    "pier_depth_m": 1.4,
+    "bearing_height_m": 0.2,
+    "bearing_vertical_stiffness_N_per_m": 2000000000.0,
+    "material_type": "concrete",
+    "material_name": "C50",
+    "E_Pa": 34500000000.0,
+    "nu": 0.2,
+    "density_kg_m3": 2500.0,
+    "alpha_per_K": 1e-05,
+    "zero_temperature_K": 20.0,
+    "live_load_total_N": 300000.0,
+    "material_model": "elastic"
+  },
+  "analysis": {"types": ["static", "modal"], "modal_modes": 8}
+}

@@ -1,0 +1,23 @@
+{
+  "project": {
+    "name": "Unnamed bridge",
+    "description": "Replace with drawing/source reference and revision."
+  },
+  "bridge": {
+    "type": "girder",
+    "spans_m": [30, 30],
+    "deck_width_m": 12.0,
+    "deck_depth_m": 1.5,
+    "girder_count": 4,
+    "girder_width_m": 0.8,
+    "pier_height_m": 8.0,
+    "elements_per_span": 10,
+    "material_type": "concrete",
+    "material_name": "C50",
+    "E_Pa": 34500000000.0,
+    "nu": 0.2,
+    "density_kg_m3": 2500.0,
+    "live_load_total_N": 500000.0
+  },
+  "analysis": {"types": ["static", "modal"], "modal_modes": 10, "moving_load": false}
+}

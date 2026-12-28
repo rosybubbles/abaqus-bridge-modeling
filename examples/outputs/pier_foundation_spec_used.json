@@ -1,0 +1,58 @@
+{
+  "project": {
+    "name": "Pier and 2x2 pile foundation",
+    "description": "10 m pier on a 2x2 pile group, 20 m piles, Winkler soil springs."
+  },
+  "bridge": {
+    "type": "pier_foundation",
+    "spans_m": [
+      30.0
+    ],
+    "deck_width_m": 12.0,
+    "deck_depth_m": 1.5,
+    "girder_count": 4,
+    "girder_width_m": 0.8,
+    "transverse_beam_width_m": 0.35,
+    "transverse_beam_depth_m": 1.3,
+    "transverse_spacing_m": 5.0,
+    "pier_height_m": 10.0,
+    "pier_width_m": 1.8,
+    "pier_depth_m": 1.5,
+    "pier_cap_depth_m": 1.2,
+    "pier_cap_width_m": 1.8,
+    "bearing_height_m": 0.2,
+    "bearing_vertical_stiffness_N_per_m": 2000000000.0,
+    "elements_per_span": 10,
+    "material_type": "concrete",
+    "material_name": "C50",
+    "E_Pa": 34500000000.0,
+    "nu": 0.2,
+    "density_kg_m3": 2500.0,
+    "alpha_per_K": 1e-05,
+    "zero_temperature_K": 20.0,
+    "live_load_total_N": 500000.0,
+    "material_model": "elastic",
+    "fc_Pa": 40000000.0,
+    "ft_Pa": 2600000.0,
+    "pile_spacing_x_m": 3.0,
+    "pile_spacing_y_m": 3.0,
+    "cap_beam_width_m": 1.2,
+    "cap_beam_depth_m": 1.5,
+    "pile_length_m": 20.0,
+    "pile_diameter_m": 1.0,
+    "pile_segments": 5,
+    "soil_lateral_stiffness_N_per_m": 50000000.0,
+    "soil_tip_stiffness_N_per_m": 200000000.0,
+    "soil_spring_offset_m": 0.5,
+    "vertical_load_N": 5000000.0,
+    "lateral_load_N": 500000.0
+  },
+  "analysis": {
+    "types": [
+      "static",
+      "modal"
+    ],
+    "modal_modes": 8,
+    "moving_load": false
+  }
+}

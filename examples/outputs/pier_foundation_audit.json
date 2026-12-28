@@ -1,0 +1,47 @@
+{
+  "file": "examples/outputs/pier_foundation.inp",
+  "spec": "examples/outputs/pier_foundation_spec_used.json",
+  "status": "pass",
+  "errors": [],
+  "warnings": [],
+  "info": [
+    {
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "code": "A_PILE_COUNT",
+      "message": "Pile element count matches 4 piles x 5 segments"
+    }
+  ],
+  "metrics": {
+    "total_mass_kg": 348500.0,
+    "total_weight_N": 3418785.0,
+    "applied_cload_sum_N": -4500000.0,
+    "validator_errors": 0,
+    "validator_warnings": 0,
+    "fixed_nodes": 52,
+    "spring_elements": 52
+  },
+  "checks": [
+    {
+      "level": "info",
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "level": "info",
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "level": "info",
+      "code": "A_PILE_COUNT",
+      "message": "Pile element count matches 4 piles x 5 segments"
+    }
+  ]
+}

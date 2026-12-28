@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-28T02:55:07Z",
+  "archetype": "pier_foundation",
+  "generator": "generate_pier_foundation",
+  "concept_ids": [
+    "archetype_pier_foundation",
+    "el_b31",
+    "el_springa",
+    "con_soil_structure",
+    "mat_mohr_coulomb",
+    "an_soils"
+  ],
+  "source_ids": [
+    "M0014",
+    "M0015",
+    "M0047",
+    "S0832",
+    "S0462",
+    "S1128"
+  ],
+  "rule_ids": [
+    "R001",
+    "R002",
+    "R003",
+    "R009",
+    "R014",
+    "R026",
+    "R027",
+    "R028",
+    "R038",
+    "R046",
+    "R058",
+    "R059",
+    "R063",
+    "R064",
+    "R065"
+  ],
+  "assumptions": [
+    "Pier, cap and piles are beam elements; soil is represented by Winkler springs along each pile.",
+    "Pile section is an equivalent square of side pile_diameter_m; replace with a circular section for design.",
+    "Lateral springs act in global x and y at every pile node; a vertical spring acts at each pile tip.",
+    "Soil spring stiffness values are placeholders and must be calibrated to site-specific p-y/t-z/q-z curves."
+  ],
+  "unknowns": [
+    "site soil profile",
+    "p-y/t-z/q-z curves",
+    "pile group interaction",
+    "scour depth"
+  ]
+}

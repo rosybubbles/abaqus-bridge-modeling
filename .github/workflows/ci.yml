@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit and integration tests
+        run: python -m unittest discover -s tests -v
+      - name: Compile scripts
+        run: python -m compileall -q scripts tests
+      - name: Check website data consistency
+        run: |
+          for f in graph sources concepts rules archetypes; do
+            cmp "data/$f.json" "web/data/$f.json"
+          done
+      - name: Check JavaScript syntax
+        run: node --check web/assets/app.js
+      - name: Check documentation links exist
+        run: |
+          test -f docs/USER_GUIDE.md
+          test -f docs/USER_GUIDE.zh-CN.md
+          test -f docs/EFFECTS.md
+          test -f docs/EFFECTS.zh-CN.md
+          test -f README.zh-CN.md
+          test -f SKILL.md

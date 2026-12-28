@@ -1,0 +1,58 @@
+{
+  "file": "examples/outputs/girder_2x30.inp",
+  "spec": "examples/outputs/girder_2x30_spec_used.json",
+  "status": "pass",
+  "errors": [],
+  "warnings": [],
+  "info": [
+    {
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (5e+05 N)"
+    },
+    {
+      "code": "A_BEARING_COUNT",
+      "message": "Bearing spring count matches 12"
+    }
+  ],
+  "metrics": {
+    "total_mass_kg": 940087.5000000001,
+    "total_weight_N": 9222258.375000002,
+    "applied_cload_sum_N": -500000.0,
+    "span_depth_ratio": 20.0,
+    "girder_spacing_m": 3.0,
+    "validator_errors": 0,
+    "validator_warnings": 0,
+    "fixed_nodes": 9,
+    "spring_elements": 12
+  },
+  "checks": [
+    {
+      "level": "info",
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "level": "info",
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "level": "info",
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (5e+05 N)"
+    },
+    {
+      "level": "info",
+      "code": "A_BEARING_COUNT",
+      "message": "Bearing spring count matches 12"
+    }
+  ]
+}

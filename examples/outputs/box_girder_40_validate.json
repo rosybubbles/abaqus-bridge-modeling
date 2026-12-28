@@ -1,0 +1,33 @@
+{
+  "file": "examples/outputs/box_girder_40.inp",
+  "errors": [],
+  "warnings": [],
+  "info": [],
+  "stats": {
+    "nodes": 82,
+    "elements": 78,
+    "element_types": {
+      "S4R": 74,
+      "SPRINGA": 4
+    },
+    "materials": 1,
+    "sections": 5,
+    "springs": 1,
+    "equations": 6,
+    "steps": 3,
+    "node_sets": 2,
+    "element_sets": 6,
+    "fixed_nodes": 4,
+    "components": 1,
+    "element_sets_used": [
+      "BEARING_SPRINGS",
+      "BOTTOM_SLAB",
+      "CANTILEVER",
+      "DIAPHRAGM",
+      "TOP_SLAB",
+      "WEB"
+    ]
+  },
+  "units": "SI (m, kg, s, N, Pa)",
+  "ok": true
+}

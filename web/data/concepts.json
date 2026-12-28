@@ -1,0 +1,6236 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-28T02:54:16Z",
+  "count": 168,
+  "types": {
+    "workflow": 11,
+    "bridge_type": 11,
+    "element": 18,
+    "section": 12,
+    "material": 12,
+    "constraint": 21,
+    "mesh": 9,
+    "analysis": 16,
+    "load": 13,
+    "output": 10,
+    "pitfall": 35
+  },
+  "concepts": [
+    {
+      "id": "wf_intake",
+      "type": "workflow",
+      "name_en": "Brief intake and unknowns",
+      "name_zh": "任务解析与未知量清单",
+      "desc_en": "Convert a drawing, sketch, or paragraph into a structured bridge brief: spans, deck width, girder depth, pier height, materials, supports, loads, analysis objective, and unit system. Record every missing value as an explicit unknown instead of inventing it.",
+      "desc_zh": "把图纸、草图或文字描述转换为结构化桥梁任务书：跨径、桥宽、梁高、墩高、材料、支承、荷载、分析目标和单位制。所有缺失值必须列为显式未知量，不得臆造。",
+      "abaqus": [
+        "*NODE",
+        "*ELEMENT"
+      ],
+      "best_for": [
+        "all bridge types"
+      ],
+      "avoid": "Do not start meshing before the structural system and unit system are fixed.",
+      "checks": [
+        "all inputs traceable to a drawing line, text span, or stated assumption"
+      ],
+      "source_ids": [
+        "M0001",
+        "M0002"
+      ],
+      "related": [
+        "wf_units",
+        "wf_archetype",
+        "wf_geometry"
+      ],
+      "tags": [
+        "workflow",
+        "intake"
+      ]
+    },
+    {
+      "id": "wf_archetype",
+      "type": "workflow",
+      "name_en": "Archetype selection",
+      "name_zh": "桥型原型选择",
+      "desc_en": "Select the closest bridge archetype and idealization level (spine, grillage, shell, solid, or hybrid). The choice must follow the analysis objective: global load path, local detail, stability, dynamics, or damage.",
+      "desc_zh": "选择最接近的桥型原型与理想化层级（脊梁、梁格、壳、实体或混合模型）。选择必须服务于分析目标：整体传力、局部细节、稳定、动力或损伤。",
+      "abaqus": [],
+      "best_for": [
+        "all bridge types"
+      ],
+      "avoid": "Do not use a detailed solid model when a calibrated grillage answers the question; do not use a grillage to claim local stress.",
+      "checks": [
+        "archetype named and justified",
+        "idealization limits documented"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0045"
+      ],
+      "related": [
+        "wf_geometry",
+        "wf_mesh",
+        "archetype_cable_stayed",
+        "archetype_box_girder"
+      ],
+      "tags": [
+        "workflow",
+        "idealization"
+      ]
+    },
+    {
+      "id": "wf_units",
+      "type": "workflow",
+      "name_en": "Consistent unit system",
+      "name_zh": "一致单位制",
+      "desc_en": "Abaqus has no unit checking. Choose one coherent system and write it in the model card. Recommended SI: m, kg, s, N, Pa; convenient bridge SI-mm: mm, t, s, N, MPa. Density, gravity, modulus, and stress must all use the same system.",
+      "desc_zh": "Abaqus 不做单位检查。必须选择一套一致单位制并写入模型卡。推荐 SI：m、kg、s、N、Pa；桥梁常用 mm-t-s-N-MPa。密度、重力、弹性模量与应力必须使用同一单位制。",
+      "abaqus": [
+        "*DENSITY",
+        "*ELASTIC",
+        "*DLOAD"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Never mix mm geometry with Pa modulus or kg/m3 density with N/mm2 stress.",
+      "checks": [
+        "unit manifest present",
+        "density and E exponent consistent",
+        "gravity value consistent"
+      ],
+      "source_ids": [
+        "M0001",
+        "M0007"
+      ],
+      "related": [
+        "pit_units",
+        "mat_elastic_concrete"
+      ],
+      "tags": [
+        "workflow",
+        "units"
+      ]
+    },
+    {
+      "id": "wf_geometry",
+      "type": "workflow",
+      "name_en": "Coordinate system and stationing",
+      "name_zh": "坐标系与桩号",
+      "desc_en": "Use a right-handed global system: X along the bridge axis, Y transverse, Z vertical upward. Define stations from a fixed origin, keep bearing and pier coordinates derived from the same station table, and preserve symmetry where the bridge is symmetric.",
+      "desc_zh": "采用右手全局坐标系：X 沿桥轴，Y 横向，Z 竖向向上。以固定原点定义桩号，支座与桥墩坐标均由同一桩号表生成；对称桥梁应保持几何对称。",
+      "abaqus": [
+        "*NODE",
+        "*NSET",
+        "*ELSET"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not let deck, bearing, and pier nodes drift by independent rounding.",
+      "checks": [
+        "station table matches node coordinates",
+        "bearing nodes vertically aligned with pier nodes",
+        "no duplicate nodes at shared interfaces"
+      ],
+      "source_ids": [
+        "M0002",
+        "M0020"
+      ],
+      "related": [
+        "wf_section",
+        "con_bearing_fixed",
+        "mesh_tie"
+      ],
+      "tags": [
+        "workflow",
+        "geometry"
+      ]
+    },
+    {
+      "id": "wf_section",
+      "type": "workflow",
+      "name_en": "Section-property derivation",
+      "name_zh": "截面特性推导",
+      "desc_en": "Derive beam, shell, and solid section data from the actual cross-section. For grillage models, document the equivalent bending and torsional stiffness, mass, and load-distribution assumptions; for shell models, keep true wall thickness and haunch transitions.",
+      "desc_zh": "由真实截面推导梁、壳、实体截面数据。梁格模型应记录等效抗弯、抗扭刚度、质量与荷载分配假定；壳模型应保留真实壁厚与梗腋过渡。",
+      "abaqus": [
+        "*BEAM SECTION",
+        "*SHELL SECTION",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "girder",
+        "box_girder",
+        "cable_stayed",
+        "arch",
+        "truss"
+      ],
+      "avoid": "Do not assign a generic rectangular section to a box girder and call it a box-girder model.",
+      "checks": [
+        "section area and inertia recomputed",
+        "section orientation defined",
+        "offset/eccentricity documented"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0016",
+        "S1004",
+        "S0690"
+      ],
+      "related": [
+        "wf_material",
+        "sec_beam_rect",
+        "sec_shell"
+      ],
+      "tags": [
+        "workflow",
+        "section"
+      ]
+    },
+    {
+      "id": "wf_material",
+      "type": "workflow",
+      "name_en": "Material model selection",
+      "name_zh": "材料模型选择",
+      "desc_en": "Match the material model to the mechanism being studied: linear elastic for service-level global response, concrete damaged plasticity for cracking and crushing, Mohr-Coulomb or Drucker-Prager for soil/rock, plasticity for steel yielding, hyperelastic/viscoelastic for elastomeric bearings.",
+      "desc_zh": "按研究机理选择材料模型：服役期整体响应可用线弹性；开裂压碎用混凝土损伤塑性；土岩用 Mohr-Coulomb 或 Drucker-Prager；钢材屈服用塑性；橡胶支座用超弹性/粘弹性。",
+      "abaqus": [
+        "*MATERIAL",
+        "*ELASTIC",
+        "*PLASTIC"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not use CDP for a global grillage model where no through-thickness cracking can be resolved.",
+      "checks": [
+        "material model justified by objective",
+        "parameters have units and provenance",
+        "no missing density for dynamics/gravity"
+      ],
+      "source_ids": [
+        "M0022",
+        "M0029",
+        "M0037",
+        "S0337"
+      ],
+      "related": [
+        "mat_cdp",
+        "mat_mohr_coulomb",
+        "mat_steel_plastic"
+      ],
+      "tags": [
+        "workflow",
+        "material"
+      ]
+    },
+    {
+      "id": "wf_assembly",
+      "type": "workflow",
+      "name_en": "Assembly and load path",
+      "name_zh": "装配与传力路径",
+      "desc_en": "Build the load path explicitly: deck to bearings, bearings to pier cap, pier to foundation. Decide which DOFs are transferred at each interface and verify that the assembly has no unintended rigid links or floating parts.",
+      "desc_zh": "显式建立传力路径：主梁→支座→墩帽→桥墩→基础。明确每个接口传递的自由度，并检查装配中不存在非预期刚性连接或悬浮部件。",
+      "abaqus": [
+        "*TIE",
+        "*COUPLING",
+        "*EQUATION",
+        "*SPRING",
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not share nodes between deck and pier if a bearing is meant to release rotation or longitudinal movement.",
+      "checks": [
+        "every component connected to ground",
+        "bearing releases match design",
+        "no duplicate constraints"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0009",
+        "M0033",
+        "M0025"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "con_bearing_expansion",
+        "con_pier_deck"
+      ],
+      "tags": [
+        "workflow",
+        "assembly"
+      ]
+    },
+    {
+      "id": "wf_mesh",
+      "type": "workflow",
+      "name_en": "Mesh design and convergence",
+      "name_zh": "网格设计与收敛",
+      "desc_en": "Choose element size from the gradient being resolved, not from a fixed global seed. Use structured or swept hex meshes where possible, at least three to four elements through bending depths, and run a mesh-sensitivity check on the target response.",
+      "desc_zh": "根据待解析的梯度而非固定全局尺寸选择单元尺寸。优先结构化或扫掠六面体网格，弯曲深度方向至少 3~4 层单元，并对目标响应做网格敏感性检查。",
+      "abaqus": [
+        "*SECTION CONTROLS"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not refine only the region that looks visually important; refine where the strain gradient and output request demand it.",
+      "checks": [
+        "element quality report",
+        "through-thickness count",
+        "convergence change below target tolerance"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0002"
+      ],
+      "related": [
+        "mesh_convergence",
+        "mesh_hex",
+        "mesh_hourglass"
+      ],
+      "tags": [
+        "workflow",
+        "mesh"
+      ]
+    },
+    {
+      "id": "wf_analysis",
+      "type": "workflow",
+      "name_en": "Step sequence and solver choice",
+      "name_zh": "分析步序列与求解器选择",
+      "desc_en": "Order steps so that initial conditions, gravity, prestress, service loads, and dynamic or nonlinear actions follow the real construction and loading sequence. Use implicit for stiff quasi-static and modal work, explicit for short-duration contact/impact/blast.",
+      "desc_zh": "按真实施工与加载顺序排列分析步：初始条件、重力、预应力、服役荷载、动力或非线性作用。准静态与模态问题用隐式，短时接触/冲击/爆炸用显式。",
+      "abaqus": [
+        "*STEP",
+        "*STATIC",
+        "*DYNAMIC",
+        "*FREQUENCY"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not apply gravity and a dynamic excitation in the same initial increment without a stable equilibrium step.",
+      "checks": [
+        "step order documented",
+        "NLGEOM setting justified",
+        "increment controls set",
+        "energy balance checked"
+      ],
+      "source_ids": [
+        "M0012",
+        "M0013",
+        "M0030",
+        "M0024"
+      ],
+      "related": [
+        "an_static",
+        "an_dynamic_implicit",
+        "an_dynamic_explicit",
+        "an_frequency"
+      ],
+      "tags": [
+        "workflow",
+        "analysis"
+      ]
+    },
+    {
+      "id": "wf_verify",
+      "type": "workflow",
+      "name_en": "Verification and realism audit",
+      "name_zh": "验证与真实性审计",
+      "desc_en": "Run the input linter, cross-check reactions against applied load, check modal frequencies against simple estimates, inspect deformed shape and load path, and compare against a benchmark or measured data. Report unresolved issues rather than hiding them.",
+      "desc_zh": "运行输入文件检查器，核对支反力与施加荷载、模态频率与简化估算、变形形态与传力路径，并与基准或实测数据对比。未解决问题必须报告，不得隐藏。",
+      "abaqus": [
+        "*OUTPUT",
+        "*NODE OUTPUT",
+        "*ELEMENT OUTPUT"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not treat a clean syntax check as proof of physical correctness.",
+      "checks": [
+        "sum of reactions equals applied load",
+        "no rigid-body modes",
+        "frequency and deflection sanity checks",
+        "audit warnings resolved or disclosed"
+      ],
+      "source_ids": [
+        "M0003",
+        "M0046",
+        "M0018"
+      ],
+      "related": [
+        "out_rf",
+        "out_u",
+        "an_frequency"
+      ],
+      "tags": [
+        "workflow",
+        "verification"
+      ]
+    },
+    {
+      "id": "wf_document",
+      "type": "workflow",
+      "name_en": "Model card and provenance",
+      "name_zh": "模型卡与溯源",
+      "desc_en": "Deliver a model card with geometry source, unit system, idealization, material parameters, constraints, mesh, analysis steps, assumptions, source IDs, linter result, and items that require Abaqus verification.",
+      "desc_zh": "交付模型卡，包含几何来源、单位制、理想化、材料参数、约束、网格、分析步、假定、来源编号、检查器结果及仍需 Abaqus 验证的事项。",
+      "abaqus": [],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not deliver an input file without the assumptions and source trail that produced it.",
+      "checks": [
+        "model card complete",
+        "source IDs resolve",
+        "assumptions marked as verified or unverified"
+      ],
+      "source_ids": [
+        "M0001",
+        "M0002"
+      ],
+      "related": [
+        "wf_verify",
+        "out_history"
+      ],
+      "tags": [
+        "workflow",
+        "documentation"
+      ]
+    },
+    {
+      "id": "archetype_girder",
+      "type": "bridge_type",
+      "name_en": "Girder bridge",
+      "name_zh": "梁桥",
+      "desc_en": "Simply supported or continuous deck-girder bridge. Global models use a spine or grillage of beam elements; local models use shell or solid deck, girder, diaphragm, and bearing details. The governing behavior is longitudinal bending and shear transfer to bearings.",
+      "desc_zh": "简支或连续梁桥。整体模型采用脊梁或梁格梁单元；局部模型采用壳或实体模拟桥面板、主梁、横隔板与支座细节。控制行为是纵向弯曲及向支座的剪力传递。",
+      "abaqus": [
+        "*BEAM SECTION",
+        "*SHELL SECTION"
+      ],
+      "best_for": [
+        "span 10-80 m",
+        "highway and railway decks"
+      ],
+      "avoid": "A single spine beam cannot predict transverse distribution or slab cracking without calibration.",
+      "checks": [
+        "support conditions match continuity",
+        "girder spacing and transverse elements",
+        "bearing reactions sum to load"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0016",
+        "S1004",
+        "S0781"
+      ],
+      "related": [
+        "sec_beam_rect",
+        "con_bearing_fixed",
+        "an_static"
+      ],
+      "tags": [
+        "bridge",
+        "girder"
+      ]
+    },
+    {
+      "id": "archetype_box_girder",
+      "type": "bridge_type",
+      "name_en": "Box-girder bridge",
+      "name_zh": "箱梁桥",
+      "desc_en": "Single-cell or multi-cell box girder. Use shell elements for webs, top/bottom slabs and cantilevers, with diaphragms at supports and local load points; use solid elements only for anchorage, haunch, or bearing details. Include torsional and distortional behavior.",
+      "desc_zh": "单箱或多箱梁。采用壳单元模拟腹板、顶底板与悬臂，在支座和局部荷载点设置横隔板；仅在锚固、梗腋或支座细节处使用实体单元。需考虑扭转与畸变。",
+      "abaqus": [
+        "*SHELL SECTION",
+        "*BEAM SECTION",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "span 25-300 m",
+        "prestressed concrete and steel boxes"
+      ],
+      "avoid": "Do not model a box girder as a single beam if torsion, distortion, or local wheel-load effects are requested.",
+      "checks": [
+        "web depth and thickness",
+        "diaphragm locations",
+        "shell normals consistent",
+        "support bearing alignment"
+      ],
+      "source_ids": [
+        "M0016",
+        "S1004",
+        "S0690",
+        "S0996"
+      ],
+      "related": [
+        "sec_shell",
+        "mat_cdp",
+        "con_diaphragm"
+      ],
+      "tags": [
+        "bridge",
+        "box_girder"
+      ]
+    },
+    {
+      "id": "archetype_cable_stayed",
+      "type": "bridge_type",
+      "name_en": "Cable-stayed bridge",
+      "name_zh": "斜拉桥",
+      "desc_en": "Deck supported by inclined stay cables from one or more pylons. Model deck as spine/grillage or shell, pylons as beam or shell, and cables as tension-only truss elements. The critical checks are cable tension, pylon-deck interaction, and initial prestress.",
+      "desc_zh": "由一座或多座桥塔通过斜拉索支承主梁。主梁可用脊梁/梁格或壳，桥塔用梁或壳，拉索用只受拉桁架单元。关键检查是索力、塔梁相互作用与初始预应力。",
+      "abaqus": [
+        "*TRUSS SECTION, NO COMPRESSION",
+        "*BEAM SECTION",
+        "*INITIAL CONDITIONS"
+      ],
+      "best_for": [
+        "span 150-1100 m"
+      ],
+      "avoid": "Do not share deck and pylon nodes without a bearing; do not let cables carry compression.",
+      "checks": [
+        "cable tension positive in service",
+        "pylon base reactions",
+        "deck support release",
+        "prestress calibration"
+      ],
+      "source_ids": [
+        "M0008",
+        "S0444",
+        "S0459",
+        "S0416"
+      ],
+      "related": [
+        "el_t3d2",
+        "con_cable_prestress",
+        "archetype_suspension"
+      ],
+      "tags": [
+        "bridge",
+        "cable_stayed"
+      ]
+    },
+    {
+      "id": "archetype_suspension",
+      "type": "bridge_type",
+      "name_en": "Suspension bridge",
+      "name_zh": "悬索桥",
+      "desc_en": "Deck hung from main cables by hangers; main cables pass over tower saddles and anchor into ground anchorages. Model main cables and hangers as tension-only truss elements, towers as beams, and deck as spine/grillage or shell. Geometric nonlinearity is mandatory for large spans.",
+      "desc_zh": "主梁通过吊索悬挂于主缆；主缆跨越塔顶鞍座并锚固于地锚。主缆与吊索采用只受拉桁架单元，桥塔采用梁单元，主梁采用脊梁/梁格或壳单元。大跨径必须考虑几何非线性。",
+      "abaqus": [
+        "*TRUSS SECTION, NO COMPRESSION",
+        "*STATIC, NLGEOM=YES",
+        "*FREQUENCY"
+      ],
+      "best_for": [
+        "span 300-2000 m"
+      ],
+      "avoid": "Do not linearize a long-span suspension bridge and expect realistic cable sag or stiffness.",
+      "checks": [
+        "main cable tension positive",
+        "sag profile consistent with unstressed length",
+        "tower saddle and anchor details",
+        "NLGEOM enabled"
+      ],
+      "source_ids": [
+        "M0008",
+        "M0013",
+        "S1066",
+        "S0849",
+        "S0744"
+      ],
+      "related": [
+        "el_t3d2",
+        "an_static",
+        "con_anchor"
+      ],
+      "tags": [
+        "bridge",
+        "suspension"
+      ]
+    },
+    {
+      "id": "archetype_arch",
+      "type": "bridge_type",
+      "name_en": "Arch bridge",
+      "name_zh": "拱桥",
+      "desc_en": "Arch ribs carry load primarily by axial compression and thrust to springings. Deck is supported by hangers (tied/through arch) or spandrel columns (deck arch). Model ribs as beams or shells, hangers/columns as truss or beam, and include arch rib bracing and thrust transfer.",
+      "desc_zh": "拱肋主要以轴向压力将荷载传递至拱脚。桥面由吊杆（系杆拱/中承式）或拱上立柱（上承式）支承。拱肋用梁或壳，吊杆/立柱用桁架或梁，并考虑拱肋横向联系与拱脚推力传递。",
+      "abaqus": [
+        "*BEAM SECTION",
+        "*TRUSS SECTION",
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "span 50-550 m"
+      ],
+      "avoid": "Do not fix the deck and arch together at every node; that suppresses the intended arch-deck relative movement.",
+      "checks": [
+        "arch thrust at springings",
+        "hanger/column force sign",
+        "out-of-plane bracing",
+        "buckling check"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0008",
+        "S0772",
+        "S0386",
+        "S0626"
+      ],
+      "related": [
+        "el_b31",
+        "an_buckle",
+        "con_arch_springing"
+      ],
+      "tags": [
+        "bridge",
+        "arch"
+      ]
+    },
+    {
+      "id": "archetype_truss",
+      "type": "bridge_type",
+      "name_en": "Truss bridge",
+      "name_zh": "桁架桥",
+      "desc_en": "Three-dimensional truss with top/bottom chords, verticals, diagonals, and lateral bracing. Members are predominantly axial; use truss elements for a pin-jointed global model or beam elements when joint stiffness and secondary bending matter. Deck beams connect to bottom chord nodes.",
+      "desc_zh": "由上下弦杆、竖杆、斜杆与横向支撑组成的三维桁架。构件以轴力为主；整体铰接模型可用桁架单元，需考虑节点刚度与次弯矩时用梁单元。桥面梁与下弦节点连接。",
+      "abaqus": [
+        "*TRUSS SECTION",
+        "*BEAM SECTION",
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "span 40-250 m",
+        "steel and composite trusses"
+      ],
+      "avoid": "Do not restrain all translational DOFs at both ends; one end must be a roller or equivalent release.",
+      "checks": [
+        "end support releases",
+        "lateral bracing",
+        "member force signs",
+        "gusset/joint idealization"
+      ],
+      "source_ids": [
+        "M0008",
+        "M0042",
+        "S1140"
+      ],
+      "related": [
+        "el_t3d2",
+        "con_bearing_expansion"
+      ],
+      "tags": [
+        "bridge",
+        "truss"
+      ]
+    },
+    {
+      "id": "archetype_rigid_frame",
+      "type": "bridge_type",
+      "name_en": "Rigid-frame bridge",
+      "name_zh": "刚构桥",
+      "desc_en": "Deck and piers are monolithic at the pier-deck joint; the frame action transfers moments into the piers. Model with beam elements for global response or shell/solid for the joint. Foundation stiffness strongly affects the frame moments.",
+      "desc_zh": "主梁与桥墩在墩梁节点处整体连接，框架作用将弯矩传入桥墩。整体响应可用梁单元，节点细节用壳/实体。基础刚度对框架弯矩影响显著。",
+      "abaqus": [
+        "*BEAM SECTION",
+        "*TIE",
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "span 30-250 m",
+        "continuous rigid-frame bridges"
+      ],
+      "avoid": "Do not add bearings at a monolithic rigid-frame joint unless the design actually has them.",
+      "checks": [
+        "monolithic joint modeled",
+        "pier base fixity",
+        "foundation stiffness",
+        "thermal movement restraint"
+      ],
+      "source_ids": [
+        "M0042",
+        "S1004",
+        "S0690"
+      ],
+      "related": [
+        "el_b31",
+        "con_pier_deck"
+      ],
+      "tags": [
+        "bridge",
+        "rigid_frame"
+      ]
+    },
+    {
+      "id": "archetype_composite",
+      "type": "bridge_type",
+      "name_en": "Composite bridge",
+      "name_zh": "组合桥梁",
+      "desc_en": "Steel girders or trusses act compositely with a concrete deck through shear connectors. Model the steel and concrete parts separately with shell/solid elements, tie or embed connectors, and account for interface slip when it governs.",
+      "desc_zh": "钢梁或钢桁架通过剪力连接件与混凝土桥面板共同工作。钢与混凝土分别用壳/实体建模，连接件用 tie 或 embed，界面滑移控制时需显式模拟。",
+      "abaqus": [
+        "*SHELL SECTION",
+        "*SOLID SECTION",
+        "*TIE",
+        "*EMBEDDED REGION"
+      ],
+      "best_for": [
+        "span 20-200 m",
+        "steel-concrete composite decks"
+      ],
+      "avoid": "Do not merge steel and concrete into one homogeneous shell if interface slip or connector demand is requested.",
+      "checks": [
+        "shear connector idealization",
+        "concrete-steel interface",
+        "construction stage",
+        "different thermal expansion"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0015",
+        "M0009",
+        "M0026",
+        "S0670",
+        "S1006"
+      ],
+      "related": [
+        "mat_cdp",
+        "con_tie",
+        "con_embedded"
+      ],
+      "tags": [
+        "bridge",
+        "composite"
+      ]
+    },
+    {
+      "id": "archetype_railway",
+      "type": "bridge_type",
+      "name_en": "Railway bridge",
+      "name_zh": "铁路桥梁",
+      "desc_en": "Railway bridges require track-bridge interaction, ballast or slab track stiffness, high axle loads, and running-safety checks. Model track as beam/shell with fasteners and ballast springs; use vehicle-bridge interaction for dynamics.",
+      "desc_zh": "铁路桥梁需考虑轨道-桥梁相互作用、道砟或板式轨道刚度、高轴重与行车安全性。轨道用梁/壳并设扣件与道砟弹簧；动力分析采用车桥耦合模型。",
+      "abaqus": [
+        "*BEAM SECTION",
+        "*SPRING",
+        "*DYNAMIC"
+      ],
+      "best_for": [
+        "high-speed and heavy-haul lines"
+      ],
+      "avoid": "Do not apply highway lane loads to a railway bridge or ignore track stiffness in resonance checks.",
+      "checks": [
+        "track stiffness",
+        "axle load spectrum",
+        "resonance speed",
+        "running safety indices"
+      ],
+      "source_ids": [
+        "M0030",
+        "S0726",
+        "S0612",
+        "S0689",
+        "S1023"
+      ],
+      "related": [
+        "an_dynamic_implicit",
+        "load_vehicle",
+        "con_vehicle_link"
+      ],
+      "tags": [
+        "bridge",
+        "railway"
+      ]
+    },
+    {
+      "id": "archetype_pedestrian",
+      "type": "bridge_type",
+      "name_en": "Pedestrian bridge",
+      "name_zh": "人行桥",
+      "desc_en": "Light, slender structures governed by vibration serviceability and human-induced dynamic loading. Model mass and stiffness accurately, including handrails and deck connections; check natural frequencies against walking and running pacing rates.",
+      "desc_zh": "轻、柔结构，由振动适用性与人致动力荷载控制。需准确模拟质量与刚度，包括栏杆与桥面连接；校核自振频率与步行、跑步步频。",
+      "abaqus": [
+        "*FREQUENCY",
+        "*MODAL DYNAMIC",
+        "*DLOAD"
+      ],
+      "best_for": [
+        "span 15-200 m"
+      ],
+      "avoid": "Do not ignore non-structural mass or boundary stiffness when checking comfort.",
+      "checks": [
+        "first vertical frequency",
+        "damping ratio",
+        "walking harmonic excitation",
+        "lateral lock-in risk"
+      ],
+      "source_ids": [
+        "M0024",
+        "M0030",
+        "S0290"
+      ],
+      "related": [
+        "an_frequency",
+        "load_moving"
+      ],
+      "tags": [
+        "bridge",
+        "pedestrian"
+      ]
+    },
+    {
+      "id": "archetype_pier_foundation",
+      "type": "bridge_type",
+      "name_en": "Pier and foundation",
+      "name_zh": "桥墩与基础",
+      "desc_en": "Pier, cap beam, pile group, and surrounding soil. Use beam or shell for the pier, solid for pile/soil, and springs or connectors for pile-soil interaction. The model must reproduce pile head stiffness and ultimate capacity.",
+      "desc_zh": "桥墩、盖梁、群桩与周围土体。桥墩可用梁或壳，桩/土用实体，桩土相互作用用弹簧或连接器。模型必须能再现桩顶刚度与极限承载力。",
+      "abaqus": [
+        "*BEAM SECTION",
+        "*SOLID SECTION",
+        "*SPRING"
+      ],
+      "best_for": [
+        "all substructures"
+      ],
+      "avoid": "Do not fix the pile head and call it a pile-foundation model; soil springs or continuum soil are required.",
+      "checks": [
+        "pile head stiffness",
+        "soil spring calibration",
+        "base boundary distance",
+        "pile cap load path"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0015",
+        "S0832",
+        "S0462",
+        "S1128"
+      ],
+      "related": [
+        "con_soil_structure",
+        "an_soils",
+        "load_seismic"
+      ],
+      "tags": [
+        "bridge",
+        "foundation"
+      ]
+    },
+    {
+      "id": "el_c3d8r",
+      "type": "element",
+      "name_en": "C3D8R 8-node brick",
+      "name_zh": "C3D8R 八节点六面体",
+      "desc_en": "Linear 3D brick with reduced integration and hourglass control. Efficient for large concrete, soil, and pile models; needs several elements through bending depth and hourglass control for severe distortion.",
+      "desc_zh": "线性三维六面体减缩积分单元，带沙漏控制。适用于大体积混凝土、土体与桩基模型；弯曲厚度方向需多层单元，严重畸变时需沙漏控制。",
+      "abaqus": [
+        "*ELEMENT, TYPE=C3D8R",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "large solid bridge parts",
+        "soil",
+        "pile caps"
+      ],
+      "avoid": "Avoid for thin bending members with one element through thickness; use C3D8I, shells, or beams instead.",
+      "checks": [
+        "hourglass energy",
+        "through-thickness elements",
+        "aspect ratio",
+        "section assignment"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0015",
+        "M0047"
+      ],
+      "related": [
+        "sec_solid",
+        "mesh_hourglass",
+        "el_c3d8i"
+      ],
+      "tags": [
+        "element",
+        "solid"
+      ]
+    },
+    {
+      "id": "el_c3d8i",
+      "type": "element",
+      "name_en": "C3D8I incompatible-mode brick",
+      "name_zh": "C3D8I 非协调模式六面体",
+      "desc_en": "8-node brick with incompatible modes that improves bending behavior without reduced-integration hourglass modes. Useful for bending-dominated solid details such as pier caps and anchorage zones.",
+      "desc_zh": "八节点六面体，引入非协调模式以改善弯曲行为，且无减缩积分沙漏模式。适用于墩帽、锚固区等弯曲主导的实体细节。",
+      "abaqus": [
+        "*ELEMENT, TYPE=C3D8I",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "bending-dominated solid details"
+      ],
+      "avoid": "More expensive than C3D8R and can be sensitive to distorted meshes.",
+      "checks": [
+        "element quality",
+        "section assignment",
+        "bending convergence"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0015",
+        "M0047"
+      ],
+      "related": [
+        "sec_solid",
+        "el_c3d8r"
+      ],
+      "tags": [
+        "element",
+        "solid"
+      ]
+    },
+    {
+      "id": "el_c3d20r",
+      "type": "element",
+      "name_en": "C3D20R 20-node brick",
+      "name_zh": "C3D20R 二十节点六面体",
+      "desc_en": "Quadratic brick with reduced integration. High accuracy for stress concentration and concrete damage, at higher cost; use for local anchorage, bearing, and joint models rather than whole bridges.",
+      "desc_zh": "二次六面体减缩积分单元。应力集中与混凝土损伤精度高但成本较高；适用于锚固、支座与节点局部模型，不适用于整桥。",
+      "abaqus": [
+        "*ELEMENT, TYPE=C3D20R",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "local stress and damage models"
+      ],
+      "avoid": "Too expensive for global bridge models; mesh transitions to linear elements need care.",
+      "checks": [
+        "element quality",
+        "local mesh convergence",
+        "contact pairing"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0015",
+        "M0047"
+      ],
+      "related": [
+        "sec_solid",
+        "mat_cdp"
+      ],
+      "tags": [
+        "element",
+        "solid"
+      ]
+    },
+    {
+      "id": "el_c3d4",
+      "type": "element",
+      "name_en": "C3D4 linear tetrahedron",
+      "name_zh": "C3D4 线性四面体",
+      "desc_en": "Linear tetrahedral element. Easy to fill complex geometry but overly stiff in bending and stress; use only for non-critical filler regions or when geometry makes hex meshing impossible.",
+      "desc_zh": "线性四面体单元。复杂几何填充方便，但弯曲与应力偏刚；仅用于非关键填充区域或六面体网格无法实现的几何。",
+      "abaqus": [
+        "*ELEMENT, TYPE=C3D4",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "irregular filler regions"
+      ],
+      "avoid": "Do not use C3D4 for a whole bridge pier or anchorage zone if bending or cracking matters.",
+      "checks": [
+        "element count",
+        "bending accuracy",
+        "stress gradient"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0015"
+      ],
+      "related": [
+        "sec_solid",
+        "el_c3d10"
+      ],
+      "tags": [
+        "element",
+        "solid"
+      ]
+    },
+    {
+      "id": "el_c3d10",
+      "type": "element",
+      "name_en": "C3D10 quadratic tetrahedron",
+      "name_zh": "C3D10 二次四面体",
+      "desc_en": "Quadratic tetrahedral element. Better bending accuracy than C3D4 and suitable for complex solid geometry, but still more expensive than hex and can overestimate stiffness if coarse.",
+      "desc_zh": "二次四面体单元。弯曲精度优于 C3D4，适合复杂实体几何，但成本高于六面体，粗网格仍可能偏刚。",
+      "abaqus": [
+        "*ELEMENT, TYPE=C3D10",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "complex solid details"
+      ],
+      "avoid": "Avoid for thin walls or whole-bridge solid models; use shell or hex where possible.",
+      "checks": [
+        "mesh convergence",
+        "element quality",
+        "local refinement"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0015"
+      ],
+      "related": [
+        "sec_solid",
+        "el_c3d4"
+      ],
+      "tags": [
+        "element",
+        "solid"
+      ]
+    },
+    {
+      "id": "el_s4r",
+      "type": "element",
+      "name_en": "S4R 4-node shell",
+      "name_zh": "S4R 四节点壳",
+      "desc_en": "4-node doubly curved shell with reduced integration and hourglass control. Standard choice for box-girder webs, flanges, deck slabs, and steel plate details; thickness and integration points come from the shell section.",
+      "desc_zh": "四节点双曲壳，减缩积分并带沙漏控制。箱梁腹板、顶底板、桥面板与钢板细节的常用单元；厚度与积分点由壳截面定义。",
+      "abaqus": [
+        "*ELEMENT, TYPE=S4R",
+        "*SHELL SECTION"
+      ],
+      "best_for": [
+        "box girders",
+        "deck slabs",
+        "steel plates"
+      ],
+      "avoid": "Do not use a single element across a thick concrete section when through-thickness nonlinearity matters.",
+      "checks": [
+        "shell normal consistency",
+        "section thickness",
+        "hourglass energy",
+        "element aspect ratio"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0016",
+        "M0047"
+      ],
+      "related": [
+        "sec_shell",
+        "mesh_shell",
+        "el_s8r"
+      ],
+      "tags": [
+        "element",
+        "shell"
+      ]
+    },
+    {
+      "id": "el_s8r",
+      "type": "element",
+      "name_en": "S8R 8-node shell",
+      "name_zh": "S8R 八节点壳",
+      "desc_en": "8-node doubly curved thick shell with reduced integration. Accurate for buckling, modal, and global shell response, at higher cost than S4R; use for final verification models or smooth shells.",
+      "desc_zh": "八节点双曲厚壳，减缩积分。屈曲、模态与整体壳响应精度高，但成本高于 S4R；适用于最终验证模型或光滑壳面。",
+      "abaqus": [
+        "*ELEMENT, TYPE=S8R",
+        "*SHELL SECTION"
+      ],
+      "best_for": [
+        "buckling",
+        "modal",
+        "global shell verification"
+      ],
+      "avoid": "Avoid mixing S8R and S4R at shared edges without a transition or tie.",
+      "checks": [
+        "shell normal",
+        "section thickness",
+        "mesh transition",
+        "hourglass control"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0016",
+        "M0047"
+      ],
+      "related": [
+        "sec_shell",
+        "el_s4r",
+        "an_buckle"
+      ],
+      "tags": [
+        "element",
+        "shell"
+      ]
+    },
+    {
+      "id": "el_s4",
+      "type": "element",
+      "name_en": "S4 4-node fully integrated shell",
+      "name_zh": "S4 四节点完全积分壳",
+      "desc_en": "4-node shell with full integration. Less prone to hourglass but susceptible to shear locking in thin bending; generally prefer S4R for bridge shells.",
+      "desc_zh": "四节点完全积分壳。沙漏倾向小，但薄板弯曲时易发生剪切锁定；桥梁壳模型通常优先选用 S4R。",
+      "abaqus": [
+        "*ELEMENT, TYPE=S4",
+        "*SHELL SECTION"
+      ],
+      "best_for": [
+        "thick plates",
+        "contact surfaces"
+      ],
+      "avoid": "Avoid for thin box-girder webs in bending; use S4R or S8R.",
+      "checks": [
+        "shear locking",
+        "element aspect ratio",
+        "section integration"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0016"
+      ],
+      "related": [
+        "sec_shell",
+        "el_s4r"
+      ],
+      "tags": [
+        "element",
+        "shell"
+      ]
+    },
+    {
+      "id": "el_sc8r",
+      "type": "element",
+      "name_en": "SC8R continuum shell",
+      "name_zh": "SC8R 连续壳",
+      "desc_en": "8-node continuum shell with 3D geometry and shell-like behavior. Useful for thick composite or steel-concrete deck panels where through-thickness stress and contact matter; section and orientation conventions must be checked for the Abaqus release.",
+      "desc_zh": "八节点连续壳，具有三维几何与壳类行为。适用于厚度方向应力与接触重要的厚组合板或钢-混桥面板；需按所用 Abaqus 版本核对截面与材料方向约定。",
+      "abaqus": [
+        "*ELEMENT, TYPE=SC8R",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "thick composite decks",
+        "contact panels"
+      ],
+      "avoid": "Do not treat SC8R as a conventional midsurface shell; its geometry and section definition differ.",
+      "checks": [
+        "top/bottom surface geometry",
+        "section definition",
+        "material orientation",
+        "through-thickness mesh"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0015",
+        "M0047"
+      ],
+      "related": [
+        "sec_solid",
+        "sec_shell_composite"
+      ],
+      "tags": [
+        "element",
+        "shell"
+      ]
+    },
+    {
+      "id": "el_b31",
+      "type": "element",
+      "name_en": "B31 2-node beam",
+      "name_zh": "B31 两节点梁",
+      "desc_en": "2-node linear shear-flexible beam with 6 DOF per node. Standard for bridge grillage, pylons, piers, and truss chords when shear deformation and section orientation matter; section type and orientation line control stiffness.",
+      "desc_zh": "两节点线性剪切变形梁，每节点 6 自由度。适用于桥梁梁格、桥塔、桥墩与桁架弦杆；截面类型与方向线控制刚度。",
+      "abaqus": [
+        "*ELEMENT, TYPE=B31",
+        "*BEAM SECTION"
+      ],
+      "best_for": [
+        "grillage",
+        "pylons",
+        "piers",
+        "truss chords"
+      ],
+      "avoid": "Do not use B31 for a member whose section orientation is undefined; local axis errors swap stiffness axes.",
+      "checks": [
+        "beam orientation",
+        "section dimensions mapping",
+        "release conditions",
+        "node connectivity"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0042",
+        "M0047"
+      ],
+      "related": [
+        "sec_beam_rect",
+        "sec_beam_i",
+        "mesh_beam"
+      ],
+      "tags": [
+        "element",
+        "beam"
+      ]
+    },
+    {
+      "id": "el_b32",
+      "type": "element",
+      "name_en": "B32 3-node beam",
+      "name_zh": "B32 三节点梁",
+      "desc_en": "3-node quadratic beam. More accurate for curved or tapered members and smooth moment gradients; higher cost and requires mid-side nodes on the member.",
+      "desc_zh": "三节点二次梁。对曲线或变截面构件及平滑弯矩梯度精度更高；成本较高且需设置中间节点。",
+      "abaqus": [
+        "*ELEMENT, TYPE=B32",
+        "*BEAM SECTION"
+      ],
+      "best_for": [
+        "curved arches",
+        "tapered pylons"
+      ],
+      "avoid": "Avoid for short straight grillage members where B31 is sufficient.",
+      "checks": [
+        "mid-side node placement",
+        "orientation",
+        "section assignment"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0042"
+      ],
+      "related": [
+        "el_b31",
+        "sec_beam_i"
+      ],
+      "tags": [
+        "element",
+        "beam"
+      ]
+    },
+    {
+      "id": "el_t3d2",
+      "type": "element",
+      "name_en": "T3D2 2-node truss",
+      "name_zh": "T3D2 两节点桁架",
+      "desc_en": "2-node linear 3D truss with 3 DOF per node and axial resistance only. Use for cables, hangers, and pin-jointed truss members; `NO COMPRESSION` makes a cable tension-only. No bending stiffness is generated.",
+      "desc_zh": "两节点线性三维桁架，每节点 3 自由度，仅承受轴力。用于拉索、吊杆与铰接桁架杆件；`NO COMPRESSION` 使索只受拉。不产生弯曲刚度。",
+      "abaqus": [
+        "*ELEMENT, TYPE=T3D2",
+        "*TRUSS SECTION, NO COMPRESSION"
+      ],
+      "best_for": [
+        "cables",
+        "hangers",
+        "pin-jointed trusses"
+      ],
+      "avoid": "Do not use T3D2 for a continuous chord that must carry bending or for a cable that may go slack without a tension-only flag.",
+      "checks": [
+        "truss area",
+        "tension-only flag",
+        "end connectivity",
+        "slack cable check"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0008",
+        "M0047"
+      ],
+      "related": [
+        "sec_truss",
+        "archetype_cable_stayed",
+        "archetype_suspension"
+      ],
+      "tags": [
+        "element",
+        "truss"
+      ]
+    },
+    {
+      "id": "el_springa",
+      "type": "element",
+      "name_en": "SPRINGA 2-node axial spring",
+      "name_zh": "SPRINGA 两节点轴向弹簧",
+      "desc_en": "Two-node axial spring acting along the line between its nodes. Convenient for vertical bearings and pile-soil springs; stiffness is defined by `*SPRING`. Zero-length springs are invalid, so offset the nodes.",
+      "desc_zh": "两节点轴向弹簧，沿两节点连线作用。适用于竖向支座与桩土弹簧；刚度由 `*SPRING` 定义。零长度弹簧无效，节点必须错开。",
+      "abaqus": [
+        "*ELEMENT, TYPE=SPRINGA",
+        "*SPRING"
+      ],
+      "best_for": [
+        "bearing vertical stiffness",
+        "soil springs"
+      ],
+      "avoid": "Do not use SPRINGA for a multi-directional bearing without adding lateral restraint or a connector.",
+      "checks": [
+        "non-zero length",
+        "stiffness units",
+        "node alignment",
+        "lateral restraint"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0014",
+        "M0047"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "con_soil_structure"
+      ],
+      "tags": [
+        "element",
+        "spring"
+      ]
+    },
+    {
+      "id": "el_conn3d2",
+      "type": "element",
+      "name_en": "CONN3D2 connector",
+      "name_zh": "CONN3D2 连接器",
+      "desc_en": "Two-node connector element with customizable Cartesian, cardan, or cylindrical behavior. Use for bearings, expansion joints, dampers, and isolation devices where relative translations/rotations and nonlinear behavior matter.",
+      "desc_zh": "两节点连接器单元，可自定义笛卡尔、万向或圆柱行为。适用于支座、伸缩缝、阻尼器与隔震装置，可模拟相对平动/转动与非线性行为。",
+      "abaqus": [
+        "*ELEMENT, TYPE=CONN3D2",
+        "*CONNECTOR SECTION",
+        "*CONNECTOR BEHAVIOR"
+      ],
+      "best_for": [
+        "bearings",
+        "dampers",
+        "expansion joints"
+      ],
+      "avoid": "Do not use a connector without defining its local orientation and constrained components.",
+      "checks": [
+        "connector components",
+        "local axes",
+        "stiffness/damping",
+        "failure or stop behavior"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0035",
+        "M0047"
+      ],
+      "related": [
+        "con_connector",
+        "con_bearing_fixed"
+      ],
+      "tags": [
+        "element",
+        "connector"
+      ]
+    },
+    {
+      "id": "el_mass",
+      "type": "element",
+      "name_en": "MASS point mass",
+      "name_zh": "MASS 集中质量",
+      "desc_en": "Point mass element at a node. Use for vehicle wheels, equipment, or lumped non-structural mass when a distributed density is inappropriate; it contributes inertia but no stiffness.",
+      "desc_zh": "节点集中质量单元。用于车辆轮载、设备或不宜用分布密度的非结构质量；只贡献惯性，不提供刚度。",
+      "abaqus": [
+        "*ELEMENT, TYPE=MASS",
+        "*MASS"
+      ],
+      "best_for": [
+        "vehicle models",
+        "lumped equipment"
+      ],
+      "avoid": "Do not use point masses to replace the structural self-weight when a consistent density field is available.",
+      "checks": [
+        "mass units",
+        "node attachment",
+        "gravity/dynamic consistency"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0047"
+      ],
+      "related": [
+        "load_vehicle",
+        "an_dynamic_implicit"
+      ],
+      "tags": [
+        "element",
+        "mass"
+      ]
+    },
+    {
+      "id": "el_r3d4",
+      "type": "element",
+      "name_en": "R3D4 rigid quadrilateral",
+      "name_zh": "R3D4 刚性四边形",
+      "desc_en": "4-node 3D rigid quadrilateral used with a rigid body reference node. Useful for rigid bearing plates, loading pads, and rigid diaphragm idealizations; it does not deform.",
+      "desc_zh": "四节点三维刚性四边形，与刚体参考节点配合。适用于刚性支座板、加载垫板与刚性横隔板理想化；本身不变形。",
+      "abaqus": [
+        "*ELEMENT, TYPE=R3D4",
+        "*RIGID BODY"
+      ],
+      "best_for": [
+        "rigid bearing plates",
+        "loading pads"
+      ],
+      "avoid": "Do not use rigid elements where local flexibility or stress is part of the question.",
+      "checks": [
+        "reference node",
+        "rigid body region",
+        "boundary on reference node",
+        "contact surface"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0017"
+      ],
+      "related": [
+        "con_rigid_body",
+        "el_c3d8r"
+      ],
+      "tags": [
+        "element",
+        "rigid"
+      ]
+    },
+    {
+      "id": "el_coh3d8",
+      "type": "element",
+      "name_en": "COH3D8 cohesive element",
+      "name_zh": "COH3D8 内聚力单元",
+      "desc_en": "8-node 3D cohesive element for interface debonding, crack initiation, and delamination. Requires a traction-separation law and damage evolution; mesh orientation and initial thickness matter.",
+      "desc_zh": "八节点三维内聚力单元，用于界面脱粘、裂缝起始与分层。需定义牵引-分离律与损伤演化；网格方向与初始厚度很重要。",
+      "abaqus": [
+        "*ELEMENT, TYPE=COH3D8",
+        "*COHESIVE SECTION",
+        "*DAMAGE INITIATION"
+      ],
+      "best_for": [
+        "interface debonding",
+        "FRP-concrete",
+        "steel-concrete joints"
+      ],
+      "avoid": "Do not insert cohesive elements without a calibrated fracture energy; they are not a generic substitute for contact.",
+      "checks": [
+        "cohesive surface orientation",
+        "fracture energy",
+        "viscosity",
+        "mesh size vs process zone"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0047",
+        "S0537"
+      ],
+      "related": [
+        "sec_cohesive",
+        "mat_cdp",
+        "con_contact"
+      ],
+      "tags": [
+        "element",
+        "cohesive"
+      ]
+    },
+    {
+      "id": "el_cin3d8",
+      "type": "element",
+      "name_en": "CIN3D8 infinite element",
+      "name_zh": "CIN3D8 无限元",
+      "desc_en": "8-node 3D infinite element for far-field soil or rock boundaries. Used to absorb outgoing waves and avoid artificial reflection in seismic soil-structure models; orientation must point away from the domain.",
+      "desc_zh": "八节点三维无限元，用于土体或岩体远场边界。地震土-结模型中用于吸收外传波、避免人为反射；方向必须指向计算域外。",
+      "abaqus": [
+        "*ELEMENT, TYPE=CIN3D8",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "seismic soil-structure",
+        "far-field radiation"
+      ],
+      "avoid": "Do not use infinite elements for a static-only model where a fixed or spring boundary is sufficient.",
+      "checks": [
+        "element normal direction",
+        "mesh transition",
+        "wave absorption",
+        "boundary distance"
+      ],
+      "source_ids": [
+        "M0028",
+        "M0047"
+      ],
+      "related": [
+        "con_soil_structure",
+        "an_dynamic_implicit"
+      ],
+      "tags": [
+        "element",
+        "soil"
+      ]
+    },
+    {
+      "id": "sec_beam_rect",
+      "type": "section",
+      "name_en": "Rectangular beam section",
+      "name_zh": "矩形梁截面",
+      "desc_en": "`*BEAM SECTION, SECTION=RECT` assigns a rectangular section to beam elements. The section dimensions and the beam orientation line must be checked together because the local cross-section axes define which dimension is depth and which is width.",
+      "desc_zh": "`*BEAM SECTION, SECTION=RECT` 为梁单元指定矩形截面。截面尺寸与梁方向线必须联合检查，因为局部截面轴决定哪个尺寸是高度、哪个是宽度。",
+      "abaqus": [
+        "*BEAM SECTION, SECTION=RECT"
+      ],
+      "best_for": [
+        "grillage longitudinal and transverse beams",
+        "piers",
+        "columns"
+      ],
+      "avoid": "Do not copy a section line without checking the local 1/2 axes against the global vertical and transverse directions.",
+      "checks": [
+        "section dimensions",
+        "orientation line",
+        "local axis mapping",
+        "section assignment set"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0047"
+      ],
+      "related": [
+        "el_b31",
+        "wf_section",
+        "pit_beam_orientation"
+      ],
+      "tags": [
+        "section",
+        "beam"
+      ]
+    },
+    {
+      "id": "sec_beam_i",
+      "type": "section",
+      "name_en": "I-beam section",
+      "name_zh": "工字梁截面",
+      "desc_en": "`*BEAM SECTION, SECTION=I` uses the Abaqus I-section library. Use for steel I-girders, composite girder spines, and truss chords where the section is genuinely I-shaped; verify flange/web data order against the keyword guide.",
+      "desc_zh": "`*BEAM SECTION, SECTION=I` 使用 Abaqus 工字截面库。适用于钢工字梁、组合梁脊梁与桁架弦杆；须按关键字手册核对翼缘/腹板数据顺序。",
+      "abaqus": [
+        "*BEAM SECTION, SECTION=I"
+      ],
+      "best_for": [
+        "steel I-girders",
+        "composite spines"
+      ],
+      "avoid": "Do not approximate a box girder with an I-section when torsional stiffness matters.",
+      "checks": [
+        "section data order",
+        "orientation",
+        "torsion constant",
+        "composite section properties"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0047",
+        "S1140"
+      ],
+      "related": [
+        "el_b31",
+        "sec_beam_rect"
+      ],
+      "tags": [
+        "section",
+        "beam"
+      ]
+    },
+    {
+      "id": "sec_beam_box",
+      "type": "section",
+      "name_en": "Box beam section",
+      "name_zh": "箱形梁截面",
+      "desc_en": "`*BEAM SECTION, SECTION=BOX` uses the Abaqus box section library for a closed thin-walled beam. Useful for spine models of box girders when torsion and distortion are not explicitly resolved; verify the data-line order for the release.",
+      "desc_zh": "`*BEAM SECTION, SECTION=BOX` 使用 Abaqus 箱形截面库建立闭口薄壁梁。适用于不显式解析扭转与畸变的箱梁脊梁模型；须按版本核对数据行顺序。",
+      "abaqus": [
+        "*BEAM SECTION, SECTION=BOX"
+      ],
+      "best_for": [
+        "box-girder spine models"
+      ],
+      "avoid": "Do not use a box beam section when warping, distortion, or local slab bending is requested.",
+      "checks": [
+        "section data order",
+        "torsion constant",
+        "orientation",
+        "wall thickness"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0047"
+      ],
+      "related": [
+        "sec_shell",
+        "archetype_box_girder"
+      ],
+      "tags": [
+        "section",
+        "beam"
+      ]
+    },
+    {
+      "id": "sec_beam_general",
+      "type": "section",
+      "name_en": "General beam section",
+      "name_zh": "通用梁截面",
+      "desc_en": "`*BEAM GENERAL SECTION` defines section properties directly (area, inertias, torsion, shear center) or via a meshed/general section. Use for calibrated grillage members or non-standard bridge sections where the library does not fit.",
+      "desc_zh": "`*BEAM GENERAL SECTION` 直接定义截面特性（面积、惯性矩、扭转常数、剪切中心）或采用网格化/通用截面。适用于标定后的梁格构件或标准截面库无法覆盖的桥梁截面。",
+      "abaqus": [
+        "*BEAM GENERAL SECTION"
+      ],
+      "best_for": [
+        "calibrated grillage",
+        "non-standard sections"
+      ],
+      "avoid": "Do not use arbitrary section constants without recording how they were derived from the true geometry.",
+      "checks": [
+        "A, I11, I22, J",
+        "shear center",
+        "orientation",
+        "derivation sheet"
+      ],
+      "source_ids": [
+        "M0043",
+        "M0047",
+        "S0781"
+      ],
+      "related": [
+        "el_b31",
+        "wf_section"
+      ],
+      "tags": [
+        "section",
+        "beam"
+      ]
+    },
+    {
+      "id": "sec_shell",
+      "type": "section",
+      "name_en": "Homogeneous shell section",
+      "name_zh": "均质壳截面",
+      "desc_en": "`*SHELL SECTION` assigns thickness, material, and integration points to shell elements. Shell normals must be consistent; thickness should represent the real wall or slab, with separate sections for webs, flanges, and diaphragms.",
+      "desc_zh": "`*SHELL SECTION` 为壳单元指定厚度、材料与积分点。壳法向必须一致；厚度应代表真实壁板或桥面板，腹板、翼缘与横隔板应分别定义截面。",
+      "abaqus": [
+        "*SHELL SECTION"
+      ],
+      "best_for": [
+        "box-girder webs and slabs",
+        "steel plates",
+        "deck slabs"
+      ],
+      "avoid": "Do not use one thickness for webs, top slab, bottom slab, and diaphragm; do not ignore shell normal direction.",
+      "checks": [
+        "thickness",
+        "integration points",
+        "shell normal",
+        "section assignment"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0047",
+        "S1004"
+      ],
+      "related": [
+        "el_s4r",
+        "mesh_shell"
+      ],
+      "tags": [
+        "section",
+        "shell"
+      ]
+    },
+    {
+      "id": "sec_shell_composite",
+      "type": "section",
+      "name_en": "Composite shell section",
+      "name_zh": "组合壳截面",
+      "desc_en": "`*SHELL SECTION, COMPOSITE` defines layered shells with material, thickness, and orientation per layer. Use for steel-concrete composite decks, FRP jackets, and layered bridge plates; layer ordering and orientation must match the physical stack.",
+      "desc_zh": "`*SHELL SECTION, COMPOSITE` 按层定义材料、厚度与方向。适用于钢-混组合桥面板、FRP 加固层与层合桥面板；层序与方向必须与真实铺层一致。",
+      "abaqus": [
+        "*SHELL SECTION, COMPOSITE"
+      ],
+      "best_for": [
+        "steel-concrete decks",
+        "FRP jackets",
+        "layered plates"
+      ],
+      "avoid": "Do not use composite shells when interface slip or debonding must be explicit; use cohesive/contact models.",
+      "checks": [
+        "layer order",
+        "layer thickness sum",
+        "material orientation",
+        "interface behavior"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0047",
+        "S0670",
+        "S0537"
+      ],
+      "related": [
+        "sec_shell",
+        "el_coh3d8"
+      ],
+      "tags": [
+        "section",
+        "shell"
+      ]
+    },
+    {
+      "id": "sec_solid",
+      "type": "section",
+      "name_en": "Solid section",
+      "name_zh": "实体截面",
+      "desc_en": "`*SOLID SECTION` assigns a material and optional orientation to solid elements. Use for concrete piers, pile caps, anchorage zones, and soil; the section has no thickness because geometry defines it.",
+      "desc_zh": "`*SOLID SECTION` 为实体单元指定材料与可选材料方向。适用于混凝土桥墩、承台、锚固区与土体；截面无厚度，由几何定义。",
+      "abaqus": [
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "solid details",
+        "soil",
+        "pile caps"
+      ],
+      "avoid": "Do not forget material orientation for anisotropic or layered solid models.",
+      "checks": [
+        "material assignment",
+        "orientation",
+        "element set coverage"
+      ],
+      "source_ids": [
+        "M0015",
+        "M0047"
+      ],
+      "related": [
+        "el_c3d8r",
+        "mat_cdp"
+      ],
+      "tags": [
+        "section",
+        "solid"
+      ]
+    },
+    {
+      "id": "sec_truss",
+      "type": "section",
+      "name_en": "Truss section",
+      "name_zh": "桁架截面",
+      "desc_en": "`*TRUSS SECTION` assigns cross-sectional area and material to truss elements. Add `NO COMPRESSION` for cables and hangers that cannot carry compression; area must match the cable or member schedule.",
+      "desc_zh": "`*TRUSS SECTION` 为桁架单元指定截面积与材料。拉索与吊杆应加 `NO COMPRESSION`；面积必须与索或杆件清单一致。",
+      "abaqus": [
+        "*TRUSS SECTION, NO COMPRESSION"
+      ],
+      "best_for": [
+        "stay cables",
+        "hangers",
+        "pin-jointed truss members"
+      ],
+      "avoid": "Do not omit the tension-only flag for cables; do not use truss elements for members with significant bending.",
+      "checks": [
+        "area",
+        "tension-only flag",
+        "material",
+        "element set"
+      ],
+      "source_ids": [
+        "M0008",
+        "M0047",
+        "S0444"
+      ],
+      "related": [
+        "el_t3d2",
+        "con_cable_prestress"
+      ],
+      "tags": [
+        "section",
+        "truss"
+      ]
+    },
+    {
+      "id": "sec_spring",
+      "type": "section",
+      "name_en": "Spring stiffness",
+      "name_zh": "弹簧刚度",
+      "desc_en": "`*SPRING` defines linear or nonlinear spring behavior for SPRING1, SPRING2, or SPRINGA elements. For bridge bearings and soil springs, record the stiffness source and units; a nonlinear table must be monotonic and well-defined.",
+      "desc_zh": "`*SPRING` 为 SPRING1、SPRING2 或 SPRINGA 定义线性或非线性弹簧行为。桥梁支座与土弹簧必须记录刚度来源与单位；非线性表应单调且定义完整。",
+      "abaqus": [
+        "*SPRING"
+      ],
+      "best_for": [
+        "bearing stiffness",
+        "soil springs",
+        "elastic supports"
+      ],
+      "avoid": "Do not assign a spring stiffness without a load-deflection source or code-based calculation.",
+      "checks": [
+        "stiffness units",
+        "spring element set",
+        "nonlinear table",
+        "zero-length check"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0047"
+      ],
+      "related": [
+        "el_springa",
+        "con_bearing_fixed"
+      ],
+      "tags": [
+        "section",
+        "spring"
+      ]
+    },
+    {
+      "id": "sec_connector",
+      "type": "section",
+      "name_en": "Connector section",
+      "name_zh": "连接器截面",
+      "desc_en": "`*CONNECTOR SECTION` assigns a connector behavior to CONN3D2 elements. Define the behavior, local orientation, and relevant components; use for bearings, dampers, and expansion joints with multi-DOF or nonlinear response.",
+      "desc_zh": "`*CONNECTOR SECTION` 为 CONN3D2 单元指定连接器行为。需定义行为、局部方向与相关分量；适用于多自由度或非线性支座、阻尼器与伸缩缝。",
+      "abaqus": [
+        "*CONNECTOR SECTION",
+        "*CONNECTOR BEHAVIOR"
+      ],
+      "best_for": [
+        "multi-DOF bearings",
+        "dampers",
+        "expansion joints"
+      ],
+      "avoid": "Do not leave connector components unconstrained without understanding the resulting free modes.",
+      "checks": [
+        "behavior name",
+        "component definitions",
+        "local axes",
+        "damping and stops"
+      ],
+      "source_ids": [
+        "M0035",
+        "M0047"
+      ],
+      "related": [
+        "el_conn3d2",
+        "con_connector"
+      ],
+      "tags": [
+        "section",
+        "connector"
+      ]
+    },
+    {
+      "id": "sec_rebar_layer",
+      "type": "section",
+      "name_en": "Rebar layer",
+      "name_zh": "钢筋层",
+      "desc_en": "`*REBAR LAYER` defines smeared reinforcement in shell or membrane sections. Use for distributed deck reinforcement when a smeared representation is appropriate; discrete rebar with `*EMBEDDED REGION` is preferable for local bond or anchorage.",
+      "desc_zh": "`*REBAR LAYER` 在壳或膜截面中定义弥散钢筋。适用于分布式桥面板配筋的弥散模拟；局部粘结或锚固问题宜采用 `*EMBEDDED REGION` 离散钢筋。",
+      "abaqus": [
+        "*REBAR LAYER"
+      ],
+      "best_for": [
+        "smeared deck reinforcement"
+      ],
+      "avoid": "Do not use smeared rebar to claim local crack spacing or bond behavior without calibration.",
+      "checks": [
+        "rebar area and spacing",
+        "orientation",
+        "layer position",
+        "section type"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0047"
+      ],
+      "related": [
+        "sec_shell",
+        "con_embedded"
+      ],
+      "tags": [
+        "section",
+        "reinforcement"
+      ]
+    },
+    {
+      "id": "sec_cohesive",
+      "type": "section",
+      "name_en": "Cohesive section",
+      "name_zh": "内聚力截面",
+      "desc_en": "`*COHESIVE SECTION` defines the traction-separation response and initial thickness of cohesive elements. Pair it with an elastic traction-separation law and a damage initiation/evolution model calibrated to fracture energy.",
+      "desc_zh": "`*COHESIVE SECTION` 定义内聚力单元的牵引-分离响应与初始厚度。需配合弹性牵引-分离律及按断裂能标定的损伤起始/演化模型。",
+      "abaqus": [
+        "*COHESIVE SECTION",
+        "*ELASTIC, TYPE=TRACTION"
+      ],
+      "best_for": [
+        "debonding",
+        "delamination",
+        "interface fracture"
+      ],
+      "avoid": "Do not use arbitrary cohesive stiffness and fracture energy; mesh size and process zone must be consistent.",
+      "checks": [
+        "initial thickness",
+        "traction stiffness",
+        "fracture energy",
+        "viscosity",
+        "mesh size"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0537"
+      ],
+      "related": [
+        "el_coh3d8",
+        "con_contact"
+      ],
+      "tags": [
+        "section",
+        "cohesive"
+      ]
+    },
+    {
+      "id": "mat_elastic_steel",
+      "type": "material",
+      "name_en": "Elastic steel",
+      "name_zh": "弹性钢材",
+      "desc_en": "Isotropic linear elastic steel: `*ELASTIC` with E and nu, `*DENSITY` for mass, and optional `*EXPANSION`. Use for service-level global models; add `*PLASTIC` when yielding or ultimate capacity is requested.",
+      "desc_zh": "各向同性线弹性钢材：`*ELASTIC` 定义 E 与泊松比，`*DENSITY` 定义质量，可选 `*EXPANSION`。适用于服役期整体模型；需研究屈服或极限承载力时增加 `*PLASTIC`。",
+      "abaqus": [
+        "*ELASTIC",
+        "*DENSITY",
+        "*EXPANSION"
+      ],
+      "best_for": [
+        "steel girders",
+        "trusses",
+        "cables",
+        "pylons"
+      ],
+      "avoid": "Do not use elastic steel to estimate ultimate capacity or plastic hinge formation.",
+      "checks": [
+        "E, nu, density units",
+        "yield model if needed",
+        "thermal expansion if thermal step"
+      ],
+      "source_ids": [
+        "M0029",
+        "M0032",
+        "M0022",
+        "S1140"
+      ],
+      "related": [
+        "mat_steel_plastic",
+        "wf_units"
+      ],
+      "tags": [
+        "material",
+        "steel"
+      ]
+    },
+    {
+      "id": "mat_elastic_concrete",
+      "type": "material",
+      "name_en": "Elastic concrete",
+      "name_zh": "弹性混凝土",
+      "desc_en": "Isotropic linear elastic concrete with E, nu, density, and optional thermal expansion. Use for global service-level bridge models where cracking is not the focus; verify E against the design code and concrete grade.",
+      "desc_zh": "各向同性线弹性混凝土，定义 E、泊松比、密度及可选热膨胀系数。适用于开裂非重点的整体服役模型；E 应按设计规范与混凝土等级核对。",
+      "abaqus": [
+        "*ELASTIC",
+        "*DENSITY",
+        "*EXPANSION"
+      ],
+      "best_for": [
+        "global girder and box models",
+        "service deflection"
+      ],
+      "avoid": "Do not use elastic concrete to predict cracking, crushing, or ultimate failure.",
+      "checks": [
+        "E and nu",
+        "density",
+        "thermal expansion",
+        "concrete grade"
+      ],
+      "source_ids": [
+        "M0029",
+        "M0032",
+        "S1004"
+      ],
+      "related": [
+        "mat_cdp",
+        "wf_units"
+      ],
+      "tags": [
+        "material",
+        "concrete"
+      ]
+    },
+    {
+      "id": "mat_cdp",
+      "type": "material",
+      "name_en": "Concrete damaged plasticity",
+      "name_zh": "混凝土损伤塑性",
+      "desc_en": "CDP combines a Drucker-Prager-type yield surface, compressive hardening, tensile softening, and damage variables. It is the standard Abaqus model for reinforced concrete bridge members under monotonic or cyclic loading; calibration and viscosity are essential for convergence.",
+      "desc_zh": "CDP 结合 Drucker-Prager 型屈服面、压缩硬化、拉伸软化与损伤变量。是 Abaqus 模拟钢筋混凝土桥梁构件单调/循环受力的常用模型；参数标定与粘性系数对收敛至关重要。",
+      "abaqus": [
+        "*CONCRETE DAMAGED PLASTICITY",
+        "*CONCRETE COMPRESSION HARDENING",
+        "*CONCRETE TENSION STIFFENING",
+        "*CONCRETE COMPRESSION DAMAGE",
+        "*CONCRETE TENSION DAMAGE"
+      ],
+      "best_for": [
+        "RC piers",
+        "deck slabs",
+        "anchorage zones",
+        "UHPC details"
+      ],
+      "avoid": "Do not use CDP with uncalibrated tension softening or without a mesh objective for crack localization.",
+      "checks": [
+        "dilation angle",
+        "eccentricity",
+        "fb0/fc0",
+        "K",
+        "viscosity",
+        "compression/tension tables",
+        "damage variables",
+        "mesh size"
+      ],
+      "source_ids": [
+        "M0037",
+        "M0038",
+        "M0036",
+        "M0047",
+        "S0337",
+        "S0432"
+      ],
+      "related": [
+        "el_c3d8r",
+        "mesh_solid_thickness",
+        "pit_cdp_units"
+      ],
+      "tags": [
+        "material",
+        "concrete",
+        "nonlinear"
+      ]
+    },
+    {
+      "id": "mat_mohr_coulomb",
+      "type": "material",
+      "name_en": "Mohr-Coulomb",
+      "name_zh": "Mohr-Coulomb 模型",
+      "desc_en": "Elastic-perfectly plastic Mohr-Coulomb model with friction angle and cohesion. Standard for soil, rock, and masonry; use `*MOHR COULOMB` with `*MOHR COULOMB HARDENING` for cohesive hardening and `*ELASTIC` for stiffness.",
+      "desc_zh": "理想弹塑性 Mohr-Coulomb 模型，参数为内摩擦角与粘聚力。适用于土、岩与砌体；用 `*MOHR COULOMB`、`*MOHR COULOMB HARDENING` 与 `*ELASTIC` 定义。",
+      "abaqus": [
+        "*MOHR COULOMB",
+        "*MOHR COULOMB HARDENING",
+        "*ELASTIC"
+      ],
+      "best_for": [
+        "soil",
+        "rock",
+        "masonry",
+        "pile foundation"
+      ],
+      "avoid": "Do not use Mohr-Coulomb for reinforced concrete cracking without a concrete-specific model.",
+      "checks": [
+        "friction angle",
+        "cohesion",
+        "dilation angle",
+        "elastic modulus",
+        "initial stress"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0832",
+        "S0462",
+        "S0386"
+      ],
+      "related": [
+        "mat_drucker_prager",
+        "con_soil_structure"
+      ],
+      "tags": [
+        "material",
+        "soil"
+      ]
+    },
+    {
+      "id": "mat_drucker_prager",
+      "type": "material",
+      "name_en": "Drucker-Prager",
+      "name_zh": "Drucker-Prager 模型",
+      "desc_en": "Pressure-dependent plasticity model with a smooth yield surface. Used for concrete, rock, and soil in applications where Mohr-Coulomb corners cause convergence difficulties; parameters must be calibrated to the chosen Abaqus form.",
+      "desc_zh": "压力相关塑性模型，屈服面光滑。用于混凝土、岩石与土体，可避免 Mohr-Coulomb 角点引起的收敛困难；参数需按所选 Abaqus 形式标定。",
+      "abaqus": [
+        "*DRUCKER PRAGER",
+        "*DRUCKER PRAGER HARDENING",
+        "*ELASTIC"
+      ],
+      "best_for": [
+        "soil",
+        "rock",
+        "concrete plasticity"
+      ],
+      "avoid": "Do not transfer Mohr-Coulomb parameters directly to Drucker-Prager without matching the yield-surface definition.",
+      "checks": [
+        "cohesion",
+        "friction angle",
+        "dilation angle",
+        "hardening",
+        "elastic modulus"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0386",
+        "S0462"
+      ],
+      "related": [
+        "mat_mohr_coulomb",
+        "mat_cdp"
+      ],
+      "tags": [
+        "material",
+        "soil"
+      ]
+    },
+    {
+      "id": "mat_steel_plastic",
+      "type": "material",
+      "name_en": "Elastoplastic steel",
+      "name_zh": "弹塑性钢材",
+      "desc_en": "Steel with `*ELASTIC` plus `*PLASTIC` isotropic hardening. Input true stress and plastic strain; use for rebar, steel girders, dampers, and ultimate-capacity models. Include `*DENSITY` and `*EXPANSION` where needed.",
+      "desc_zh": "钢材采用 `*ELASTIC` 与 `*PLASTIC` 各向同性硬化。输入真实应力与塑性应变；适用于钢筋、钢梁、阻尼器与极限承载力模型，并按需定义 `*DENSITY` 与 `*EXPANSION`。",
+      "abaqus": [
+        "*ELASTIC",
+        "*PLASTIC",
+        "*DENSITY"
+      ],
+      "best_for": [
+        "rebar",
+        "steel girders",
+        "dampers",
+        "ultimate capacity"
+      ],
+      "avoid": "Do not input engineering stress-strain directly as true stress-plastic strain without conversion.",
+      "checks": [
+        "true stress vs plastic strain",
+        "hardening curve",
+        "yield plateau",
+        "ductility limit"
+      ],
+      "source_ids": [
+        "M0029",
+        "M0022",
+        "M0047",
+        "S1047"
+      ],
+      "related": [
+        "mat_elastic_steel",
+        "mat_cdp"
+      ],
+      "tags": [
+        "material",
+        "steel",
+        "nonlinear"
+      ]
+    },
+    {
+      "id": "mat_uhpc",
+      "type": "material",
+      "name_en": "UHPC",
+      "name_zh": "超高性能混凝土",
+      "desc_en": "Ultra-high-performance concrete with high compressive strength, tensile toughness, and fiber bridging. Use CDP or a calibrated damage model with tension hardening/softening; direct tensile and bond parameters should come from project-specific tests or accepted guidance.",
+      "desc_zh": "超高性能混凝土，具有高抗压强度、拉伸韧性与纤维桥接。采用 CDP 或标定的损伤模型，并定义拉伸硬化/软化；直接拉伸与粘结参数应来自项目试验或认可的指南。",
+      "abaqus": [
+        "*CONCRETE DAMAGED PLASTICITY",
+        "*CONCRETE TENSION STIFFENING",
+        "*ELASTIC"
+      ],
+      "best_for": [
+        "UHPC deck joints",
+        "UHPC jackets",
+        "steel-UHPC composite decks"
+      ],
+      "avoid": "Do not use ordinary concrete tension softening for UHPC without fiber-bridging calibration.",
+      "checks": [
+        "compressive strength",
+        "tensile strength",
+        "fracture energy",
+        "fiber orientation",
+        "bond"
+      ],
+      "source_ids": [
+        "M0037",
+        "M0036",
+        "S0670",
+        "S0432",
+        "S0577"
+      ],
+      "related": [
+        "mat_cdp",
+        "archetype_composite"
+      ],
+      "tags": [
+        "material",
+        "concrete",
+        "uhpc"
+      ]
+    },
+    {
+      "id": "mat_frp",
+      "type": "material",
+      "name_en": "FRP composite",
+      "name_zh": "FRP 复合材料",
+      "desc_en": "Fiber-reinforced polymer with anisotropic lamina elasticity and optional failure/damage criteria. Use for CFRP-strengthened bridge members, FRP decks, and wraps; define fiber direction and layer stacking explicitly.",
+      "desc_zh": "纤维增强复合材料，具有各向异性层合弹性与可选失效/损伤准则。适用于 CFRP 加固桥梁构件、FRP 桥面板与包裹层；需显式定义纤维方向与铺层。",
+      "abaqus": [
+        "*ELASTIC, TYPE=LAMINA",
+        "*FAIL STRESS",
+        "*DAMAGE INITIATION"
+      ],
+      "best_for": [
+        "CFRP strengthening",
+        "FRP decks",
+        "wraps"
+      ],
+      "avoid": "Do not model FRP as isotropic steel; fiber direction and debonding govern.",
+      "checks": [
+        "lamina constants",
+        "fiber orientation",
+        "layup",
+        "debonding interface",
+        "failure criterion"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0537",
+        "S0663",
+        "S0447"
+      ],
+      "related": [
+        "sec_shell_composite",
+        "el_coh3d8"
+      ],
+      "tags": [
+        "material",
+        "frp"
+      ]
+    },
+    {
+      "id": "mat_viscoelastic",
+      "type": "material",
+      "name_en": "Viscoelastic and creep",
+      "name_zh": "粘弹性与徐变",
+      "desc_en": "Time-dependent material behavior for concrete creep, asphalt, and elastomeric bearings. Abaqus offers creep laws, Prony-series viscoelasticity, and user-defined creep; long-term bridge deflection models need calibrated compliance.",
+      "desc_zh": "混凝土徐变、沥青与橡胶支座的时间相关行为。Abaqus 提供徐变律、Prony 级数粘弹性与用户自定义徐变；长期挠度模型需标定柔量。",
+      "abaqus": [
+        "*VISCOELASTIC",
+        "*CREEP"
+      ],
+      "best_for": [
+        "long-term deflection",
+        "asphalt deck",
+        "elastomeric bearings"
+      ],
+      "avoid": "Do not use a constant elastic modulus to predict decades of creep deflection.",
+      "checks": [
+        "creep law",
+        "Prony terms",
+        "time units",
+        "aging",
+        "temperature dependence"
+      ],
+      "source_ids": [
+        "M0047",
+        "S1004",
+        "S0996",
+        "S0690"
+      ],
+      "related": [
+        "mat_elastic_concrete",
+        "an_static"
+      ],
+      "tags": [
+        "material",
+        "time_dependent"
+      ]
+    },
+    {
+      "id": "mat_thermal",
+      "type": "material",
+      "name_en": "Thermal properties",
+      "name_zh": "热工参数",
+      "desc_en": "Thermal conductivity, specific heat, density, and expansion coefficient for heat-transfer and thermal-stress analyses. Bridge temperature models also need convection, radiation, and solar flux boundary conditions.",
+      "desc_zh": "用于热传导与热应力分析的热导率、比热、密度与膨胀系数。桥梁温度场模型还需对流、辐射与太阳辐射边界条件。",
+      "abaqus": [
+        "*CONDUCTIVITY",
+        "*SPECIFIC HEAT",
+        "*DENSITY",
+        "*EXPANSION"
+      ],
+      "best_for": [
+        "temperature field",
+        "thermal gradient",
+        "fire"
+      ],
+      "avoid": "Do not omit density or specific heat in transient heat transfer; do not confuse thermal diffusivity with conductivity.",
+      "checks": [
+        "conductivity",
+        "specific heat",
+        "density",
+        "expansion",
+        "film/radiation"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0444",
+        "S1128",
+        "S0375"
+      ],
+      "related": [
+        "an_heat_transfer",
+        "load_temperature"
+      ],
+      "tags": [
+        "material",
+        "thermal"
+      ]
+    },
+    {
+      "id": "mat_damage_umat",
+      "type": "material",
+      "name_en": "User material and damage",
+      "name_zh": "用户材料与损伤",
+      "desc_en": "User-defined material (UMAT/VUMAT) or user field subroutine for corrosion-fatigue, custom concrete damage, viscoelasticity, or coupled environmental effects. Requires compilation, state variables, and verification against closed-form or test data.",
+      "desc_zh": "用户材料（UMAT/VUMAT）或用户场子程序，用于腐蚀疲劳、自定义混凝土损伤、粘弹性或环境耦合效应。需要编译、状态变量及与解析解或试验数据的验证。",
+      "abaqus": [
+        "*USER MATERIAL",
+        "*DEPVAR",
+        "*USER SUBROUTINES"
+      ],
+      "best_for": [
+        "corrosion-fatigue",
+        "custom damage",
+        "research models"
+      ],
+      "avoid": "Do not deploy a UMAT without a patch test, state-variable check, and solver-version compatibility check.",
+      "checks": [
+        "subroutine interface",
+        "state variables",
+        "Jacobian",
+        "unit consistency",
+        "verification"
+      ],
+      "source_ids": [
+        "M0004",
+        "M0047",
+        "S0615",
+        "S0638"
+      ],
+      "related": [
+        "mat_cdp",
+        "an_direct_cyclic"
+      ],
+      "tags": [
+        "material",
+        "subroutine"
+      ]
+    },
+    {
+      "id": "mat_hyperelastic",
+      "type": "material",
+      "name_en": "Hyperelastic elastomer",
+      "name_zh": "超弹性弹性体",
+      "desc_en": "Hyperelastic material for elastomeric bearings and isolation pads, often combined with viscoelasticity and contact. Use a fitted strain-energy potential and verify against bearing shear/compression test data.",
+      "desc_zh": "用于橡胶支座与隔震垫的超弹性材料，常与粘弹性、接触联合使用。应采用拟合的应变能势，并用支座剪切/压缩试验验证。",
+      "abaqus": [
+        "*HYPERELASTIC",
+        "*VISCOELASTIC"
+      ],
+      "best_for": [
+        "elastomeric bearings",
+        "isolation pads"
+      ],
+      "avoid": "Do not use a linear elastic modulus for large-deformation rubber bearings without test calibration.",
+      "checks": [
+        "strain-energy form",
+        "test fit",
+        "compressibility",
+        "contact",
+        "shear stiffness"
+      ],
+      "source_ids": [
+        "M0047",
+        "S1099",
+        "S0750"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "con_contact"
+      ],
+      "tags": [
+        "material",
+        "bearing"
+      ]
+    },
+    {
+      "id": "con_tie",
+      "type": "constraint",
+      "name_en": "Tie constraint",
+      "name_zh": "绑定约束",
+      "desc_en": "`*TIE` ties a slave surface to a master surface. Use for mesh transitions, embedded plates, and connections where no relative slip is intended; choose the stiffer/coarser body as master and avoid overconstraint.",
+      "desc_zh": "`*TIE` 将从面绑定到主面。适用于网格过渡、预埋板与不允许相对滑移的连接；应选刚度较大/网格较粗的一侧为主面，并避免过约束。",
+      "abaqus": [
+        "*TIE",
+        "*SURFACE"
+      ],
+      "best_for": [
+        "mesh transition",
+        "steel-concrete interface (no slip)",
+        "bearing plate"
+      ],
+      "avoid": "Do not tie surfaces that should slip or separate; use contact or cohesive elements instead.",
+      "checks": [
+        "master/slave choice",
+        "surface definitions",
+        "adjust",
+        "overconstraint"
+      ],
+      "source_ids": [
+        "M0009",
+        "M0011",
+        "M0047"
+      ],
+      "related": [
+        "sec_shell",
+        "mesh_tie",
+        "con_contact"
+      ],
+      "tags": [
+        "constraint",
+        "connection"
+      ]
+    },
+    {
+      "id": "con_coupling",
+      "type": "constraint",
+      "name_en": "Coupling constraint",
+      "name_zh": "耦合约束",
+      "desc_en": "`*COUPLING` connects a reference node to a surface or node set with kinematic or distributing behavior. Use to distribute wheel loads, connect pier caps, or apply loads without creating a rigid region.",
+      "desc_zh": "`*COUPLING` 将参考节点与面或节点集连接，可选用运动或分布耦合。适用于分配轮载、连接墩帽或施加荷载而不形成刚体区域。",
+      "abaqus": [
+        "*COUPLING",
+        "*KINEMATIC",
+        "*DISTRIBUTING"
+      ],
+      "best_for": [
+        "load introduction",
+        "pier cap connection",
+        "wheel load patch"
+      ],
+      "avoid": "Do not use kinematic coupling over a large flexible region; it artificially stiffens the surface.",
+      "checks": [
+        "reference node",
+        "coupling type",
+        "surface",
+        "DOF selection"
+      ],
+      "source_ids": [
+        "M0033",
+        "M0047"
+      ],
+      "related": [
+        "con_rigid_body",
+        "load_concentrated"
+      ],
+      "tags": [
+        "constraint",
+        "load_path"
+      ]
+    },
+    {
+      "id": "con_rigid_body",
+      "type": "constraint",
+      "name_en": "Rigid body",
+      "name_zh": "刚体约束",
+      "desc_en": "`*RIGID BODY` makes a node set or element set rigid and moves it with a reference node. Use for rigid bearing plates, loading pads, and rigid diaphragms; apply loads and boundary conditions to the reference node.",
+      "desc_zh": "`*RIGID BODY` 将节点集或单元集刚化，并随参考节点运动。适用于刚性支座板、加载垫板与刚性横隔板；荷载与边界条件施加在参考节点。",
+      "abaqus": [
+        "*RIGID BODY",
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "rigid bearing plate",
+        "loading pad",
+        "rigid diaphragm"
+      ],
+      "avoid": "Do not rigidify a region whose flexibility or stress is being evaluated.",
+      "checks": [
+        "reference node",
+        "rigid region",
+        "boundary on reference node",
+        "mass/inertia"
+      ],
+      "source_ids": [
+        "M0017",
+        "M0047"
+      ],
+      "related": [
+        "el_r3d4",
+        "con_coupling"
+      ],
+      "tags": [
+        "constraint",
+        "rigid"
+      ]
+    },
+    {
+      "id": "con_mpc",
+      "type": "constraint",
+      "name_en": "Multi-point constraint",
+      "name_zh": "多点约束",
+      "desc_en": "`*MPC` imposes a kinematically admissible relation between nodes, such as beam, pin, tie, or user-defined constraints. Use for structural joints and bearing links when an equation is insufficient or a named MPC type fits.",
+      "desc_zh": "`*MPC` 在节点间施加运动学约束，如梁、铰、绑定或用户定义约束。适用于节点连接与支座连杆，尤其是方程不足以表达或已有合适 MPC 类型时。",
+      "abaqus": [
+        "*MPC"
+      ],
+      "best_for": [
+        "pin/beam joints",
+        "rigid links",
+        "bearing links"
+      ],
+      "avoid": "Do not stack MPCs on the same DOF; redundant constraints cause solver overconstraint errors.",
+      "checks": [
+        "MPC type",
+        "node ordering",
+        "DOF",
+        "redundancy"
+      ],
+      "source_ids": [
+        "M0021",
+        "M0047"
+      ],
+      "related": [
+        "con_equation",
+        "con_rigid_body"
+      ],
+      "tags": [
+        "constraint",
+        "connection"
+      ]
+    },
+    {
+      "id": "con_equation",
+      "type": "constraint",
+      "name_en": "Linear equation constraint",
+      "name_zh": "线性方程约束",
+      "desc_en": "`*EQUATION` imposes a linear relation between nodal DOFs. Use for lateral bearing restraint, rigid links, or periodic/symmetry conditions; coefficients and DOF indices must be exact and non-redundant.",
+      "desc_zh": "`*EQUATION` 在节点自由度间施加线性关系。适用于支座横向约束、刚性连杆或周期/对称条件；系数与自由度编号必须准确且不冗余。",
+      "abaqus": [
+        "*EQUATION"
+      ],
+      "best_for": [
+        "lateral bearing restraint",
+        "rigid links",
+        "symmetry"
+      ],
+      "avoid": "Do not constrain the same DOF with two independent equations unless the system is consistent and non-singular.",
+      "checks": [
+        "number of terms",
+        "node/DOF/coefficient",
+        "redundancy",
+        "singularity"
+      ],
+      "source_ids": [
+        "M0025",
+        "M0047"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "con_bearing_expansion"
+      ],
+      "tags": [
+        "constraint",
+        "equation"
+      ]
+    },
+    {
+      "id": "con_embedded",
+      "type": "constraint",
+      "name_en": "Embedded region",
+      "name_zh": "嵌入区域",
+      "desc_en": "`*EMBEDDED REGION` embeds reinforcement, tendons, or connectors in a host solid/shell region. Use for rebar and prestressing tendons when bond is assumed perfect; host mesh must be fine enough to represent the embedment.",
+      "desc_zh": "`*EMBEDDED REGION` 将钢筋、预应力筋或连接件嵌入宿主实体/壳区域。适用于假定粘结完好的钢筋与预应力筋；宿主网格需足够细化以表达嵌入。",
+      "abaqus": [
+        "*EMBEDDED REGION"
+      ],
+      "best_for": [
+        "rebar",
+        "prestressing tendons",
+        "embedded connectors"
+      ],
+      "avoid": "Do not use embedded elements when bond slip or anchorage failure is the research question; use cohesive/contact or spring bond models.",
+      "checks": [
+        "host element set",
+        "embedded element set",
+        "host mesh density",
+        "end anchorage"
+      ],
+      "source_ids": [
+        "M0026",
+        "M0047",
+        "S1004"
+      ],
+      "related": [
+        "sec_rebar_layer",
+        "mat_cdp"
+      ],
+      "tags": [
+        "constraint",
+        "reinforcement"
+      ]
+    },
+    {
+      "id": "con_contact",
+      "type": "constraint",
+      "name_en": "Contact interaction",
+      "name_zh": "接触相互作用",
+      "desc_en": "`*CONTACT PAIR` with `*SURFACE INTERACTION` and `*FRICTION` models normal and tangential contact. Use for bearing interfaces, impact, blast debris, and concrete-steel interfaces where separation or slip is possible.",
+      "desc_zh": "`*CONTACT PAIR` 配合 `*SURFACE INTERACTION` 与 `*FRICTION` 模拟法向与切向接触。适用于支座界面、冲击、爆炸碎片及可能分离或滑移的混凝土-钢界面。",
+      "abaqus": [
+        "*CONTACT PAIR",
+        "*SURFACE INTERACTION",
+        "*FRICTION"
+      ],
+      "best_for": [
+        "bearing contact",
+        "impact",
+        "interface slip"
+      ],
+      "avoid": "Do not use hard contact without a stabilized initial gap and a clear master/slave choice.",
+      "checks": [
+        "master/slave",
+        "initial gap",
+        "friction",
+        "contact controls",
+        "energy"
+      ],
+      "source_ids": [
+        "M0034",
+        "M0047"
+      ],
+      "related": [
+        "con_tie",
+        "el_coh3d8"
+      ],
+      "tags": [
+        "constraint",
+        "contact"
+      ]
+    },
+    {
+      "id": "con_connector",
+      "type": "constraint",
+      "name_en": "Connector behavior",
+      "name_zh": "连接器行为",
+      "desc_en": "`*CONNECTOR BEHAVIOR` defines elastic, plastic, damping, friction, or stop behavior for connector elements. Use for bearings and isolation devices where relative DOFs and nonlinear force-displacement laws are explicit.",
+      "desc_zh": "`*CONNECTOR BEHAVIOR` 为连接器单元定义弹性、塑性、阻尼、摩擦或限位行为。适用于需显式描述相对自由度与非线性力-位移关系的支座与隔震装置。",
+      "abaqus": [
+        "*CONNECTOR BEHAVIOR",
+        "*CONNECTOR ELASTICITY",
+        "*CONNECTOR DAMPING"
+      ],
+      "best_for": [
+        "bearings",
+        "dampers",
+        "isolation"
+      ],
+      "avoid": "Do not define connector behavior without checking the local axis system and constrained components.",
+      "checks": [
+        "behavior",
+        "components",
+        "local axes",
+        "nonlinearity",
+        "stops"
+      ],
+      "source_ids": [
+        "M0035",
+        "M0047"
+      ],
+      "related": [
+        "el_conn3d2",
+        "sec_connector"
+      ],
+      "tags": [
+        "constraint",
+        "connector"
+      ]
+    },
+    {
+      "id": "con_spring",
+      "type": "constraint",
+      "name_en": "Spring support",
+      "name_zh": "弹簧支承",
+      "desc_en": "Spring elements represent elastic supports, bearings, or soil. `*SPRING` defines stiffness; SPRINGA acts along the node-to-node line. Use when a linear or piecewise-linear support is sufficient and the load path is simple.",
+      "desc_zh": "弹簧单元表示弹性支承、支座或土体。`*SPRING` 定义刚度；SPRINGA 沿节点连线作用。适用于线性或分段线性支承且传力路径简单的场景。",
+      "abaqus": [
+        "*SPRING",
+        "*ELEMENT, TYPE=SPRINGA"
+      ],
+      "best_for": [
+        "vertical bearings",
+        "soil springs",
+        "elastic supports"
+      ],
+      "avoid": "Do not use springs for a bearing that must transfer moment or multi-directional nonlinear behavior without additional constraints.",
+      "checks": [
+        "stiffness",
+        "non-zero length",
+        "direction",
+        "lateral restraint"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0047"
+      ],
+      "related": [
+        "el_springa",
+        "sec_spring"
+      ],
+      "tags": [
+        "constraint",
+        "spring"
+      ]
+    },
+    {
+      "id": "con_bearing_fixed",
+      "type": "constraint",
+      "name_en": "Fixed bearing idealization",
+      "name_zh": "固定支座理想化",
+      "desc_en": "A fixed bearing transfers vertical and lateral loads but not moment. Model vertical stiffness with a spring or connector, restrain horizontal translations with equations or a connector, and leave rotations free. Do not share deck and pier nodes.",
+      "desc_zh": "固定支座传递竖向与横向荷载但不传递弯矩。竖向刚度用弹簧或连接器，水平平动用方程或连接器约束，转动自由。不得共享主梁与桥墩节点。",
+      "abaqus": [
+        "*SPRING",
+        "*EQUATION",
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "fixed bearings",
+        "seismic isolation (with care)"
+      ],
+      "avoid": "Do not fix all six DOFs at a bearing unless the design truly provides full moment fixity.",
+      "checks": [
+        "vertical stiffness",
+        "lateral restraint",
+        "rotation release",
+        "bearing height offset"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0025",
+        "M0047"
+      ],
+      "related": [
+        "con_bearing_expansion",
+        "con_pier_deck",
+        "el_springa"
+      ],
+      "tags": [
+        "constraint",
+        "bearing"
+      ]
+    },
+    {
+      "id": "con_bearing_expansion",
+      "type": "constraint",
+      "name_en": "Expansion bearing idealization",
+      "name_zh": "活动支座理想化",
+      "desc_en": "An expansion bearing transfers vertical load and transverse restraint while allowing longitudinal movement. Use a vertical spring/connector plus transverse equation; leave longitudinal translation and rotations free.",
+      "desc_zh": "活动支座传递竖向荷载与横向约束，允许纵向位移。采用竖向弹簧/连接器加横向方程约束；纵向平动与转动自由。",
+      "abaqus": [
+        "*SPRING",
+        "*EQUATION"
+      ],
+      "best_for": [
+        "expansion bearings",
+        "continuous bridges"
+      ],
+      "avoid": "Do not restrain longitudinal movement at every bearing; that suppresses thermal expansion and can create unrealistic forces.",
+      "checks": [
+        "longitudinal release",
+        "transverse restraint",
+        "vertical stiffness",
+        "thermal movement"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0025",
+        "M0047"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "load_temperature"
+      ],
+      "tags": [
+        "constraint",
+        "bearing"
+      ]
+    },
+    {
+      "id": "con_pier_deck",
+      "type": "constraint",
+      "name_en": "Pier-deck connection",
+      "name_zh": "墩梁连接",
+      "desc_en": "The pier-deck connection must reflect the real bearing or monolithic joint. For bearings, offset the pier top by the bearing height and use springs/equations; for rigid frames, share or tie nodes and transfer moments. Check the resulting moment and shear.",
+      "desc_zh": "墩梁连接必须反映真实支座或整体节点。支座方案应将墩顶偏移支座高度并用弹簧/方程；刚构方案应共享或绑定节点并传递弯矩。需检查弯矩与剪力。",
+      "abaqus": [
+        "*SPRING",
+        "*EQUATION",
+        "*TIE",
+        "*RIGID BODY"
+      ],
+      "best_for": [
+        "bearing-supported decks",
+        "rigid-frame bridges"
+      ],
+      "avoid": "Do not accidentally create a monolithic joint by sharing nodes at a bearing-supported pier.",
+      "checks": [
+        "bearing height",
+        "node sharing",
+        "moment transfer",
+        "lateral restraint"
+      ],
+      "source_ids": [
+        "M0009",
+        "M0025",
+        "M0014",
+        "S1004"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "con_bearing_expansion",
+        "archetype_rigid_frame"
+      ],
+      "tags": [
+        "constraint",
+        "bearing"
+      ]
+    },
+    {
+      "id": "con_soil_structure",
+      "type": "constraint",
+      "name_en": "Soil-structure interaction",
+      "name_zh": "土-结构相互作用",
+      "desc_en": "Model pile-soil interaction with calibrated p-y, t-z, and q-z springs, or with continuum soil and contact. Include a sufficiently large soil domain, appropriate base boundary, and far-field absorption for seismic analyses.",
+      "desc_zh": "采用标定的 p-y、t-z、q-z 弹簧或连续土体与接触模拟桩土相互作用。地震分析需足够大的土域、合适底部边界与远场吸收边界。",
+      "abaqus": [
+        "*SPRING",
+        "*CONTACT PAIR",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "pile foundations",
+        "seismic SSI",
+        "scour"
+      ],
+      "avoid": "Do not clamp pile nodes at the ground surface and call it soil-structure interaction.",
+      "checks": [
+        "spring curves",
+        "soil domain",
+        "base boundary",
+        "initial stress",
+        "wave absorption"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0034",
+        "M0047",
+        "S0832",
+        "S0462"
+      ],
+      "related": [
+        "el_springa",
+        "mat_mohr_coulomb",
+        "an_soils"
+      ],
+      "tags": [
+        "constraint",
+        "soil"
+      ]
+    },
+    {
+      "id": "con_cable_prestress",
+      "type": "constraint",
+      "name_en": "Cable and tendon prestress",
+      "name_zh": "索与预应力筋张拉",
+      "desc_en": "Cable-stayed and suspension cables need a tensioned initial state; prestressed concrete needs tendon force and loss. Use initial stress, temperature contraction, or staged tendon force with `*INITIAL CONDITIONS` and `*TEMPERATURE`, and verify the resulting cable/tendon force.",
+      "desc_zh": "斜拉桥与悬索桥拉索需张拉初始状态；预应力混凝土需考虑张拉力与损失。可用初始应力、降温或分阶段张拉，通过 `*INITIAL CONDITIONS` 与 `*TEMPERATURE` 实现，并核对索力/预应力。",
+      "abaqus": [
+        "*INITIAL CONDITIONS, TYPE=STRESS",
+        "*TEMPERATURE",
+        "*EXPANSION"
+      ],
+      "best_for": [
+        "stay cables",
+        "main cables",
+        "post-tensioned tendons"
+      ],
+      "avoid": "Do not apply prestress as an external load that disappears after the step; it must remain self-equilibrated in the model.",
+      "checks": [
+        "initial stress sign",
+        "temperature drop",
+        "tendon force",
+        "loss",
+        "equilibrium"
+      ],
+      "source_ids": [
+        "M0023",
+        "M0010",
+        "M0047",
+        "S0444",
+        "S1004"
+      ],
+      "related": [
+        "el_t3d2",
+        "mat_steel_plastic",
+        "load_prestress"
+      ],
+      "tags": [
+        "constraint",
+        "prestress"
+      ]
+    },
+    {
+      "id": "con_arch_springing",
+      "type": "constraint",
+      "name_en": "Arch springing",
+      "name_zh": "拱脚约束",
+      "desc_en": "Arch springings transfer vertical, horizontal, and moment actions to foundations. Model fixed, pinned, or elastic restraint according to the real abutment; check thrust and spread footing/pile response.",
+      "desc_zh": "拱脚将竖向、水平与弯矩作用传至基础。按真实桥台模拟固定、铰接或弹性约束；检查拱脚推力与扩大基础/桩基响应。",
+      "abaqus": [
+        "*BOUNDARY",
+        "*SPRING",
+        "*TIE"
+      ],
+      "best_for": [
+        "deck arches",
+        "tied arches",
+        "masonry arches"
+      ],
+      "avoid": "Do not use a pinned springing if the design provides a fixed arch rib; the moment distribution will be wrong.",
+      "checks": [
+        "springing fixity",
+        "thrust",
+        "abutment stiffness",
+        "foundation spread"
+      ],
+      "source_ids": [
+        "M0041",
+        "M0014",
+        "S0772",
+        "S0386"
+      ],
+      "related": [
+        "archetype_arch",
+        "load_gravity"
+      ],
+      "tags": [
+        "constraint",
+        "arch"
+      ]
+    },
+    {
+      "id": "con_diaphragm",
+      "type": "constraint",
+      "name_en": "Diaphragm and cross-frame",
+      "name_zh": "横隔板与横撑",
+      "desc_en": "Diaphragms and cross-frames distribute loads, restrain distortion, and stabilize box girders and trusses. Model them explicitly as shell/beam members at supports and load points; do not rely on a single transverse beam if distortion is important.",
+      "desc_zh": "横隔板与横撑分配荷载、限制畸变并稳定箱梁与桁架。应在支座与荷载点显式用壳/梁模拟；畸变重要时不能只用一根横梁代替。",
+      "abaqus": [
+        "*SHELL SECTION",
+        "*BEAM SECTION",
+        "*TIE"
+      ],
+      "best_for": [
+        "box girders",
+        "trusses",
+        "cable-stayed decks"
+      ],
+      "avoid": "Do not omit diaphragms at bearings or concentrated loads; local web distortion will be underestimated.",
+      "checks": [
+        "diaphragm location",
+        "thickness",
+        "connection to webs",
+        "distortion"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0042",
+        "S1004",
+        "S1140"
+      ],
+      "related": [
+        "archetype_box_girder",
+        "archetype_truss"
+      ],
+      "tags": [
+        "constraint",
+        "bridge_detail"
+      ]
+    },
+    {
+      "id": "con_anchor",
+      "type": "constraint",
+      "name_en": "Cable anchorage",
+      "name_zh": "拉索锚固",
+      "desc_en": "Cable anchorages transfer concentrated cable forces into the deck, pylon, or ground. Model the anchorage zone with local solid/shell refinement, steel anchor plates, and load introduction; check local bearing and splitting.",
+      "desc_zh": "拉索锚固将集中索力传入主梁、桥塔或地锚。锚固区应采用局部实体/壳细化、钢锚板与荷载导入；检查局部承压与劈裂。",
+      "abaqus": [
+        "*COUPLING",
+        "*RIGID BODY",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "cable-stayed anchor boxes",
+        "suspension anchorages",
+        "pylon saddles"
+      ],
+      "avoid": "Do not apply a cable force to a single coarse shell node without a load introduction region.",
+      "checks": [
+        "local mesh",
+        "anchor plate",
+        "bearing stress",
+        "splitting reinforcement",
+        "load path"
+      ],
+      "source_ids": [
+        "M0033",
+        "M0017",
+        "S0459",
+        "S0444"
+      ],
+      "related": [
+        "archetype_cable_stayed",
+        "con_coupling"
+      ],
+      "tags": [
+        "constraint",
+        "anchorage"
+      ]
+    },
+    {
+      "id": "con_rigid_link",
+      "type": "constraint",
+      "name_en": "Rigid link",
+      "name_zh": "刚性连杆",
+      "desc_en": "A rigid link transfers forces/moments between two nodes without deformation. Use for offset connections, bearing plates, and master-slave load paths; implement with `*RIGID BODY`, `*MPC`, or `*EQUATION` and verify no overconstraint.",
+      "desc_zh": "刚性连杆在两节点间传递力/弯矩而不变形。适用于偏心连接、支座板与主从传力路径；可用 `*RIGID BODY`、`*MPC` 或 `*EQUATION` 实现，并检查无过约束。",
+      "abaqus": [
+        "*RIGID BODY",
+        "*MPC",
+        "*EQUATION"
+      ],
+      "best_for": [
+        "offset connections",
+        "bearing plates",
+        "load introduction"
+      ],
+      "avoid": "Do not use rigid links to bridge a flexible region whose deformation matters.",
+      "checks": [
+        "DOF transfer",
+        "overconstraint",
+        "offset geometry",
+        "reference node"
+      ],
+      "source_ids": [
+        "M0017",
+        "M0021",
+        "M0025"
+      ],
+      "related": [
+        "con_mpc",
+        "con_equation",
+        "con_rigid_body"
+      ],
+      "tags": [
+        "constraint",
+        "link"
+      ]
+    },
+    {
+      "id": "con_symmetry",
+      "type": "constraint",
+      "name_en": "Symmetry and anti-symmetry",
+      "name_zh": "对称与反对称",
+      "desc_en": "Use symmetry only when geometry, material, supports, and loading are symmetric. Apply the correct symmetry boundary conditions on the cut plane and check that the extracted mode or response is the symmetric one; otherwise model the full bridge.",
+      "desc_zh": "仅当几何、材料、支承与荷载均对称时可用对称模型。在切割面施加正确对称边界条件，并检查提取的模态或响应属于对称工况；否则应建立全桥模型。",
+      "abaqus": [
+        "*BOUNDARY, SYMMETRY",
+        "*BOUNDARY, ANTISYMMETRY"
+      ],
+      "best_for": [
+        "symmetric bridges",
+        "half models"
+      ],
+      "avoid": "Do not use symmetry for unsymmetric live load, skew, or differential settlement without the corresponding boundary conditions.",
+      "checks": [
+        "cut plane",
+        "symmetry/antisymmetry DOFs",
+        "load symmetry",
+        "mode symmetry"
+      ],
+      "source_ids": [
+        "M0041",
+        "M0047"
+      ],
+      "related": [
+        "wf_geometry",
+        "an_frequency"
+      ],
+      "tags": [
+        "constraint",
+        "symmetry"
+      ]
+    },
+    {
+      "id": "con_vehicle_link",
+      "type": "constraint",
+      "name_en": "Vehicle-bridge coupling",
+      "name_zh": "车桥耦合连接",
+      "desc_en": "Vehicle-bridge interaction links a moving vehicle model to the bridge through wheel-rail or tire contact, moving loads, or a user element. The coupling must preserve equilibrium, allow separation where relevant, and use a consistent time step.",
+      "desc_zh": "车桥耦合通过轮轨/轮胎接触、移动荷载或用户单元将移动车辆模型与桥梁连接。耦合需保持平衡、在需要时允许分离，并采用一致时间步。",
+      "abaqus": [
+        "*CONTACT PAIR",
+        "*CLOAD",
+        "*AMPLITUDE",
+        "*USER ELEMENT"
+      ],
+      "best_for": [
+        "vehicle-bridge interaction",
+        "railway dynamics"
+      ],
+      "avoid": "Do not model a moving vehicle as a fixed load at midspan if the dynamic interaction or resonance is the question.",
+      "checks": [
+        "wheel-rail contact",
+        "vehicle mass/stiffness/damping",
+        "time step",
+        "road roughness",
+        "separation"
+      ],
+      "source_ids": [
+        "M0034",
+        "M0044",
+        "M0047",
+        "S0606",
+        "S0735",
+        "S0689"
+      ],
+      "related": [
+        "an_dynamic_implicit",
+        "load_vehicle",
+        "el_mass"
+      ],
+      "tags": [
+        "constraint",
+        "vehicle"
+      ]
+    },
+    {
+      "id": "con_modal_support",
+      "type": "constraint",
+      "name_en": "Modal boundary conditions",
+      "name_zh": "模态边界条件",
+      "desc_en": "Modal analysis uses the same supports as the physical structure; avoid adding artificial constraints to suppress rigid-body modes. Check that the first modes are physically meaningful (bending, torsion, lateral) and not local or spurious.",
+      "desc_zh": "模态分析采用与真实结构一致的支承；不得为抑制刚体模态而随意增加约束。检查前几阶模态是否为有意义的弯曲、扭转、横向模态，而非局部或虚假模态。",
+      "abaqus": [
+        "*BOUNDARY",
+        "*FREQUENCY"
+      ],
+      "best_for": [
+        "modal analysis",
+        "frequencies"
+      ],
+      "avoid": "Do not fix the deck ends in a modal model if the real bridge has expansion bearings.",
+      "checks": [
+        "support releases",
+        "rigid-body modes",
+        "mode shape",
+        "mass participation"
+      ],
+      "source_ids": [
+        "M0041",
+        "M0024",
+        "M0047"
+      ],
+      "related": [
+        "an_frequency",
+        "con_bearing_expansion"
+      ],
+      "tags": [
+        "constraint",
+        "modal"
+      ]
+    },
+    {
+      "id": "mesh_hex",
+      "type": "mesh",
+      "name_en": "Structured hex mesh",
+      "name_zh": "结构化六面体网格",
+      "desc_en": "Structured hex meshes give the best accuracy per DOF for piers, box-girder walls, pile caps, and soil blocks. Partition geometry so that sweeping and structured meshing can succeed; avoid tetrahedral filler unless necessary.",
+      "desc_zh": "结构化六面体网格在桥墩、箱梁壁板、承台与土体块中具有最佳精度/自由度。通过几何分割实现扫掠与结构化网格；非必要不使用四面体填充。",
+      "abaqus": [
+        "*ELEMENT, TYPE=C3D8R",
+        "*ELEMENT, TYPE=C3D20R"
+      ],
+      "best_for": [
+        "piers",
+        "pile caps",
+        "soil",
+        "local details"
+      ],
+      "avoid": "Do not force a hex mesh with badly skewed elements; quality matters more than element type.",
+      "checks": [
+        "partitioning",
+        "element quality",
+        "through-thickness count",
+        "mesh transition"
+      ],
+      "source_ids": [
+        "M0002",
+        "M0047"
+      ],
+      "related": [
+        "mesh_sweep",
+        "mesh_convergence",
+        "el_c3d8r"
+      ],
+      "tags": [
+        "mesh",
+        "hex"
+      ]
+    },
+    {
+      "id": "mesh_sweep",
+      "type": "mesh",
+      "name_en": "Swept and mapped meshing",
+      "name_zh": "扫掠与映射网格",
+      "desc_en": "Use swept or mapped meshing for extruded box girders, piers, and piles. The source and target faces must be topologically compatible; if not, partition the geometry or use a transition region.",
+      "desc_zh": "对挤出的箱梁、桥墩与桩采用扫掠或映射网格。源面与目标面必须拓扑兼容；否则分割几何或设置过渡区。",
+      "abaqus": [
+        "*ELEMENT",
+        "*SOLID SECTION"
+      ],
+      "best_for": [
+        "extruded box girders",
+        "piers",
+        "piles"
+      ],
+      "avoid": "Do not sweep a complex cross-section without checking that the mesh remains aligned along the axis.",
+      "checks": [
+        "source/target faces",
+        "sweep direction",
+        "mesh alignment",
+        "transition"
+      ],
+      "source_ids": [
+        "M0002",
+        "M0047"
+      ],
+      "related": [
+        "mesh_hex",
+        "mesh_tie"
+      ],
+      "tags": [
+        "mesh",
+        "sweep"
+      ]
+    },
+    {
+      "id": "mesh_free_tet",
+      "type": "mesh",
+      "name_en": "Free tetrahedral mesh",
+      "name_zh": "自由四面体网格",
+      "desc_en": "Free tetrahedral meshing fills complex geometry quickly but is less accurate in bending and stress concentration. Use C3D10 where possible, refine critical regions, and verify convergence against a hex or analytical benchmark.",
+      "desc_zh": "自由四面体网格可快速填充复杂几何，但弯曲与应力集中精度较低。尽量采用 C3D10，细化关键区域，并用六面体或解析基准验证收敛。",
+      "abaqus": [
+        "*ELEMENT, TYPE=C3D10"
+      ],
+      "best_for": [
+        "complex geometry",
+        "initial scoping"
+      ],
+      "avoid": "Do not use a coarse C3D4 mesh for final stress or damage predictions.",
+      "checks": [
+        "element order",
+        "local refinement",
+        "convergence",
+        "element quality"
+      ],
+      "source_ids": [
+        "M0002",
+        "M0047"
+      ],
+      "related": [
+        "el_c3d10",
+        "mesh_convergence"
+      ],
+      "tags": [
+        "mesh",
+        "tet"
+      ]
+    },
+    {
+      "id": "mesh_convergence",
+      "type": "mesh",
+      "name_en": "Mesh convergence study",
+      "name_zh": "网格收敛性研究",
+      "desc_en": "Refine the mesh systematically and compare the target response (deflection, frequency, reaction, local stress, crack width) across at least three mesh densities. Report the change and select a mesh that balances accuracy and cost.",
+      "desc_zh": "系统细化网格，并比较至少三种网格密度下的目标响应（挠度、频率、支反力、局部应力、裂缝宽度）。报告变化并选择精度与成本平衡的网格。",
+      "abaqus": [
+        "*ELEMENT",
+        "*OUTPUT"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not claim convergence from one mesh or from a contour plot alone.",
+      "checks": [
+        "three mesh densities",
+        "target response",
+        "relative change",
+        "local refinement"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0003",
+        "S0606"
+      ],
+      "related": [
+        "wf_mesh",
+        "mesh_solid_thickness"
+      ],
+      "tags": [
+        "mesh",
+        "verification"
+      ]
+    },
+    {
+      "id": "mesh_hourglass",
+      "type": "mesh",
+      "name_en": "Hourglass control",
+      "name_zh": "沙漏控制",
+      "desc_en": "Reduced-integration elements (C3D8R, S4R) can develop zero-energy hourglass modes. Use enhanced hourglass control through section controls and check artificial hourglass energy; refine mesh or switch to incompatible/fully integrated elements if hourglass energy is significant.",
+      "desc_zh": "减缩积分单元（C3D8R、S4R）可能产生零能沙漏模式。通过截面控制启用增强沙漏控制，并检查人工沙漏能；若沙漏能显著，应细化网格或改用非协调/完全积分单元。",
+      "abaqus": [
+        "*SECTION CONTROLS, HOURGLASS=ENHANCED"
+      ],
+      "best_for": [
+        "C3D8R",
+        "S4R models"
+      ],
+      "avoid": "Do not ignore hourglass energy in dynamic or impact models.",
+      "checks": [
+        "hourglass energy / internal energy",
+        "section controls",
+        "mesh quality",
+        "element choice"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0003"
+      ],
+      "related": [
+        "el_c3d8r",
+        "el_s4r"
+      ],
+      "tags": [
+        "mesh",
+        "hourglass"
+      ]
+    },
+    {
+      "id": "mesh_solid_thickness",
+      "type": "mesh",
+      "name_en": "Through-thickness resolution",
+      "name_zh": "厚度方向网格",
+      "desc_en": "Bending and cracking require enough elements through the thickness. Use at least three to four elements through a concrete section for bending, and more where cracking, shear, or contact gradients are resolved.",
+      "desc_zh": "弯曲与开裂要求厚度方向有足够单元。混凝土受弯截面至少 3~4 层单元；解析开裂、剪切或接触梯度时需更密。",
+      "abaqus": [
+        "*ELEMENT",
+        "*SECTION CONTROLS"
+      ],
+      "best_for": [
+        "solid piers",
+        "pile caps",
+        "anchorage",
+        "slabs"
+      ],
+      "avoid": "Do not use one C3D8R element through a bending depth and expect accurate curvature or cracking.",
+      "checks": [
+        "elements through thickness",
+        "aspect ratio",
+        "local refinement",
+        "convergence"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0003",
+        "S1047"
+      ],
+      "related": [
+        "el_c3d8r",
+        "mesh_convergence"
+      ],
+      "tags": [
+        "mesh",
+        "solid"
+      ]
+    },
+    {
+      "id": "mesh_tie",
+      "type": "mesh",
+      "name_en": "Non-conforming mesh tie",
+      "name_zh": "非协调网格绑定",
+      "desc_en": "When a fine mesh meets a coarse mesh, use `*TIE` or a transition mesh. The master surface should be the stiffer/coarser side; check that tied nodes are not overconstrained and that the interface transmits the intended actions.",
+      "desc_zh": "细网格与粗网格相接时，采用 `*TIE` 或过渡网格。主面宜为较刚/较粗一侧；检查绑定节点无过约束且界面传递预期作用。",
+      "abaqus": [
+        "*TIE",
+        "*SURFACE"
+      ],
+      "best_for": [
+        "shell-solid transitions",
+        "pier-cap connection",
+        "bearing plate"
+      ],
+      "avoid": "Do not tie a flexible deck to a rigid pier over a large area if rotation should be released.",
+      "checks": [
+        "master/slave",
+        "surface normals",
+        "adjust",
+        "overconstraint",
+        "interface forces"
+      ],
+      "source_ids": [
+        "M0009",
+        "M0011",
+        "M0047"
+      ],
+      "related": [
+        "con_tie",
+        "mesh_sweep"
+      ],
+      "tags": [
+        "mesh",
+        "interface"
+      ]
+    },
+    {
+      "id": "mesh_shell",
+      "type": "mesh",
+      "name_en": "Shell mesh density",
+      "name_zh": "壳网格密度",
+      "desc_en": "Shell meshes should resolve the shortest structural wavelength: at least four to six elements across a web depth and around openings, with finer mesh at bearings, diaphragms, and load points. Check aspect ratio and normal consistency.",
+      "desc_zh": "壳网格应解析最短结构波长：腹板高度方向至少 4~6 个单元，开孔周围加密，支座、横隔板与荷载点局部细化。检查长宽比与法向一致性。",
+      "abaqus": [
+        "*ELEMENT, TYPE=S4R",
+        "*SHELL SECTION"
+      ],
+      "best_for": [
+        "box-girder webs",
+        "steel plates",
+        "deck slabs"
+      ],
+      "avoid": "Do not use a single row of shell elements across a deep web; shear and local buckling will be poorly represented.",
+      "checks": [
+        "elements across web",
+        "aspect ratio",
+        "normal consistency",
+        "local refinement"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0047",
+        "S1004"
+      ],
+      "related": [
+        "el_s4r",
+        "mesh_convergence"
+      ],
+      "tags": [
+        "mesh",
+        "shell"
+      ]
+    },
+    {
+      "id": "mesh_beam",
+      "type": "mesh",
+      "name_en": "Beam mesh density",
+      "name_zh": "梁网格密度",
+      "desc_en": "Beam meshes should resolve moment and shear gradients: typically 8-12 elements per span for global grillage, with nodes at bearings, supports, and concentrated loads. Avoid very short elements adjacent to long ones without reason.",
+      "desc_zh": "梁网格应解析弯矩与剪力梯度：整体梁格每跨通常 8~12 个单元，在支座与集中荷载处设节点。避免无理由的极短单元与长单元相邻。",
+      "abaqus": [
+        "*ELEMENT, TYPE=B31"
+      ],
+      "best_for": [
+        "grillage",
+        "pylons",
+        "piers"
+      ],
+      "avoid": "Do not use one B31 element per span for a dynamic or buckling model; the mode shapes will be poor.",
+      "checks": [
+        "elements per span",
+        "nodes at supports/loads",
+        "element length ratio",
+        "section assignment"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0047"
+      ],
+      "related": [
+        "el_b31",
+        "mesh_convergence"
+      ],
+      "tags": [
+        "mesh",
+        "beam"
+      ]
+    },
+    {
+      "id": "an_static",
+      "type": "analysis",
+      "name_en": "Static general",
+      "name_zh": "通用静力",
+      "desc_en": "`*STATIC` solves quasi-static equilibrium, linear or nonlinear. Use for gravity, service loads, prestress, thermal stress, and load tests; set NLGEOM for large displacements and provide increment controls for nonlinear models.",
+      "desc_zh": "`*STATIC` 求解准静态平衡，可线性或非线性。适用于重力、服役荷载、预应力、温度应力与荷载试验；大位移时设 NLGEOM，非线性模型需设置增量控制。",
+      "abaqus": [
+        "*STATIC",
+        "*STEP"
+      ],
+      "best_for": [
+        "gravity",
+        "service load",
+        "prestress",
+        "thermal stress"
+      ],
+      "avoid": "Do not use a single large increment for a nonlinear contact or cracking model without stabilization.",
+      "checks": [
+        "NLGEOM",
+        "increment controls",
+        "convergence",
+        "reaction equilibrium"
+      ],
+      "source_ids": [
+        "M0013",
+        "M0012",
+        "M0047"
+      ],
+      "related": [
+        "load_gravity",
+        "load_pressure",
+        "an_static_riks"
+      ],
+      "tags": [
+        "analysis",
+        "static"
+      ]
+    },
+    {
+      "id": "an_static_riks",
+      "type": "analysis",
+      "name_en": "Riks arc-length static",
+      "name_zh": "Riks 弧长法静力",
+      "desc_en": "`*STATIC, RIKS` follows a load-displacement path through limit points and snap-through. Use for buckling, collapse, and post-peak response; define a reference load and monitor the load factor, and include imperfections or nonlinearity as needed.",
+      "desc_zh": "`*STATIC, RIKS` 可越过极值点与跃越跟踪荷载-位移路径。适用于屈曲、倒塌与峰后响应；需定义参考荷载并监测荷载因子，按需引入缺陷或非线性。",
+      "abaqus": [
+        "*STATIC, RIKS"
+      ],
+      "best_for": [
+        "collapse",
+        "snap-through",
+        "postbuckling"
+      ],
+      "avoid": "Do not use Riks for a service-load linear model where a simple static step is sufficient.",
+      "checks": [
+        "reference load",
+        "arc-length control",
+        "limit point",
+        "imperfection"
+      ],
+      "source_ids": [
+        "M0013",
+        "M0047",
+        "S0772"
+      ],
+      "related": [
+        "an_buckle",
+        "an_static"
+      ],
+      "tags": [
+        "analysis",
+        "nonlinear"
+      ]
+    },
+    {
+      "id": "an_dynamic_implicit",
+      "type": "analysis",
+      "name_en": "Implicit dynamic",
+      "name_zh": "隐式动力",
+      "desc_en": "`*DYNAMIC` integrates the equations of motion implicitly. Use for seismic response, vehicle-bridge interaction, and moderate-duration dynamics where unconditional stability and accurate low-frequency response matter; define mass, damping, time step, and base motion.",
+      "desc_zh": "`*DYNAMIC` 隐式积分运动方程。适用于地震响应、车桥耦合与中等持续时间动力问题，稳定性好且低频精度高；需定义质量、阻尼、时间步与基底运动。",
+      "abaqus": [
+        "*DYNAMIC",
+        "*STEP"
+      ],
+      "best_for": [
+        "seismic",
+        "vehicle-bridge",
+        "modal dynamics"
+      ],
+      "avoid": "Do not use implicit dynamics for a short blast or impact with severe contact without checking convergence and cost.",
+      "checks": [
+        "mass",
+        "damping",
+        "time step",
+        "base motion",
+        "energy balance"
+      ],
+      "source_ids": [
+        "M0030",
+        "M0012",
+        "M0047",
+        "S0606"
+      ],
+      "related": [
+        "load_seismic",
+        "load_vehicle",
+        "an_dynamic_explicit"
+      ],
+      "tags": [
+        "analysis",
+        "dynamic"
+      ]
+    },
+    {
+      "id": "an_dynamic_explicit",
+      "type": "analysis",
+      "name_en": "Explicit dynamic",
+      "name_zh": "显式动力",
+      "desc_en": "`*DYNAMIC, EXPLICIT` uses explicit time integration for short-duration, contact-dominated, or highly nonlinear events such as blast, impact, and collapse. Control the stable time increment, mass scaling, and energy balance.",
+      "desc_zh": "`*DYNAMIC, EXPLICIT` 采用显式时间积分，适用于爆炸、冲击与倒塌等短时、接触主导、强非线性事件。需控制稳定时间步、质量缩放与能量平衡。",
+      "abaqus": [
+        "*DYNAMIC, EXPLICIT"
+      ],
+      "best_for": [
+        "blast",
+        "impact",
+        "vehicle collision",
+        "collapse"
+      ],
+      "avoid": "Do not use explicit dynamics for a long-duration static or low-frequency modal problem; the cost is prohibitive.",
+      "checks": [
+        "stable time increment",
+        "mass scaling",
+        "kinetic/internal energy",
+        "contact",
+        "strain rate"
+      ],
+      "source_ids": [
+        "M0030",
+        "M0047",
+        "S0534",
+        "S0498"
+      ],
+      "related": [
+        "load_blast",
+        "mat_cdp"
+      ],
+      "tags": [
+        "analysis",
+        "explicit"
+      ]
+    },
+    {
+      "id": "an_frequency",
+      "type": "analysis",
+      "name_en": "Natural frequency extraction",
+      "name_zh": "自振频率提取",
+      "desc_en": "`*FREQUENCY` extracts natural frequencies and mode shapes from the linearized stiffness and mass matrices. Use for modal properties, code frequency checks, and basis for modal dynamic or response spectrum; ensure density and boundary conditions are correct.",
+      "desc_zh": "`*FREQUENCY` 由线性化刚度与质量矩阵提取自振频率与振型。适用于模态特性、规范频率校核及模态动力/反应谱分析基础；需保证密度与边界条件正确。",
+      "abaqus": [
+        "*FREQUENCY",
+        "*STEP"
+      ],
+      "best_for": [
+        "modal properties",
+        "frequency checks",
+        "seismic basis"
+      ],
+      "avoid": "Do not run frequency analysis without density or with artificial supports that suppress rigid-body modes.",
+      "checks": [
+        "density",
+        "supports",
+        "eigen solver",
+        "mode count",
+        "mass participation"
+      ],
+      "source_ids": [
+        "M0024",
+        "M0012",
+        "M0047",
+        "S1066"
+      ],
+      "related": [
+        "con_modal_support",
+        "an_modal_dynamic",
+        "mat_elastic_concrete"
+      ],
+      "tags": [
+        "analysis",
+        "modal"
+      ]
+    },
+    {
+      "id": "an_modal_dynamic",
+      "type": "analysis",
+      "name_en": "Modal dynamic",
+      "name_zh": "模态动力",
+      "desc_en": "`*MODAL DYNAMIC` superimposes modal responses for linear dynamic loading, including base motion and time-varying loads. Use when the structure remains linear and a sufficient number of modes captures the response; check mass participation and damping.",
+      "desc_zh": "`*MODAL DYNAMIC` 通过模态叠加计算线性动力响应，包括基底运动与时变荷载。适用于结构保持线性且足够模态可捕获响应的场景；需检查质量参与系数与阻尼。",
+      "abaqus": [
+        "*MODAL DYNAMIC",
+        "*AMPLITUDE"
+      ],
+      "best_for": [
+        "linear seismic",
+        "harmonic",
+        "modal response"
+      ],
+      "avoid": "Do not use modal superposition when contact, cracking, or large nonlinearity changes the stiffness.",
+      "checks": [
+        "mode count",
+        "mass participation",
+        "damping",
+        "base motion",
+        "time step"
+      ],
+      "source_ids": [
+        "M0024",
+        "M0030",
+        "M0047",
+        "S1066"
+      ],
+      "related": [
+        "an_frequency",
+        "load_seismic"
+      ],
+      "tags": [
+        "analysis",
+        "modal"
+      ]
+    },
+    {
+      "id": "an_buckle",
+      "type": "analysis",
+      "name_en": "Linear buckling",
+      "name_zh": "线性屈曲",
+      "desc_en": "`*BUCKLE` extracts elastic buckling eigenvalues and modes under a reference load. Use for arch ribs, slender piers, plate panels, and truss members; interpret the eigenvalue as a load factor and include imperfections or nonlinear analysis for real capacity.",
+      "desc_zh": "`*BUCKLE` 在参考荷载下提取弹性屈曲特征值与模态。适用于拱肋、细长桥墩、板件与桁架杆件；特征值应解释为荷载因子，真实承载力需引入缺陷或非线性分析。",
+      "abaqus": [
+        "*BUCKLE",
+        "*IMPERFECTION"
+      ],
+      "best_for": [
+        "arch buckling",
+        "pier stability",
+        "plate buckling"
+      ],
+      "avoid": "Do not treat the linear eigenvalue as the ultimate load without imperfections and nonlinearity.",
+      "checks": [
+        "reference load",
+        "eigenvalue",
+        "mode shape",
+        "imperfection",
+        "boundary conditions"
+      ],
+      "source_ids": [
+        "M0040",
+        "M0047",
+        "S0772",
+        "S1140"
+      ],
+      "related": [
+        "an_static_riks",
+        "archetype_arch"
+      ],
+      "tags": [
+        "analysis",
+        "stability"
+      ]
+    },
+    {
+      "id": "an_heat_transfer",
+      "type": "analysis",
+      "name_en": "Heat transfer",
+      "name_zh": "热传导",
+      "desc_en": "`*HEAT TRANSFER` solves steady or transient conduction with convection, radiation, and prescribed temperature. Bridge temperature studies use measured or code-specified ambient, solar, and film conditions; thermal stress follows in a coupled or sequential displacement step.",
+      "desc_zh": "`*HEAT TRANSFER` 求解稳态或瞬态热传导，含对流、辐射与给定温度。桥梁温度场研究采用实测或规范环境、太阳辐射与膜条件；随后在耦合或顺序位移步计算温度应力。",
+      "abaqus": [
+        "*HEAT TRANSFER",
+        "*FILM",
+        "*RADIATE",
+        "*DFLUX"
+      ],
+      "best_for": [
+        "temperature field",
+        "solar gradient",
+        "fire"
+      ],
+      "avoid": "Do not omit density and specific heat in transient analysis; do not apply a temperature gradient directly without checking the thermal field.",
+      "checks": [
+        "conductivity",
+        "specific heat",
+        "density",
+        "film",
+        "radiation",
+        "time step"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0444",
+        "S0375",
+        "S1128"
+      ],
+      "related": [
+        "mat_thermal",
+        "load_temperature",
+        "an_coupled_temp_disp"
+      ],
+      "tags": [
+        "analysis",
+        "thermal"
+      ]
+    },
+    {
+      "id": "an_coupled_temp_disp",
+      "type": "analysis",
+      "name_en": "Coupled temperature-displacement",
+      "name_zh": "温度-位移耦合",
+      "desc_en": "`*COUPLED TEMPERATURE-DISPLACEMENT` solves heat transfer and stress together. Use when thermal-mechanical coupling is strong, such as fire, severe thermal shock, or contact with thermal conduction; for ordinary bridge temperature gradients a sequential analysis is usually sufficient.",
+      "desc_zh": "`*COUPLED TEMPERATURE-DISPLACEMENT` 同时求解热传导与应力。适用于火灾、强热冲击或接触导热等强耦合场景；一般桥梁温度梯度通常顺序分析即可。",
+      "abaqus": [
+        "*COUPLED TEMPERATURE-DISPLACEMENT"
+      ],
+      "best_for": [
+        "fire",
+        "thermal shock",
+        "contact conduction"
+      ],
+      "avoid": "Do not use fully coupled analysis for a routine daily temperature gradient without a cost-benefit check.",
+      "checks": [
+        "thermal contact",
+        "time integration",
+        "expansion",
+        "convergence"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0375"
+      ],
+      "related": [
+        "an_heat_transfer",
+        "mat_thermal"
+      ],
+      "tags": [
+        "analysis",
+        "thermal"
+      ]
+    },
+    {
+      "id": "an_acoustic",
+      "type": "analysis",
+      "name_en": "Acoustic and vibro-acoustic",
+      "name_zh": "声学与振动噪声",
+      "desc_en": "`*ACOUSTIC` solves acoustic wave propagation and fluid-structure coupling for bridge noise, tunnel noise, or submerged vibration. Define acoustic mesh, fluid properties, and coupling surfaces; verify mesh resolution against wavelength.",
+      "desc_zh": "`*ACOUSTIC` 求解声波传播与流-固耦合，用于桥梁噪声、隧道噪声或水下振动。需定义声学网格、流体属性与耦合面，并按波长检查网格分辨率。",
+      "abaqus": [
+        "*ACOUSTIC",
+        "*ACOUSTIC SECTION"
+      ],
+      "best_for": [
+        "bridge noise",
+        "railway noise",
+        "fluid-structure"
+      ],
+      "avoid": "Do not use an acoustic mesh coarser than about six elements per wavelength for the highest frequency.",
+      "checks": [
+        "acoustic mesh",
+        "wavelength",
+        "fluid properties",
+        "coupling surface",
+        "radiation boundary"
+      ],
+      "source_ids": [
+        "M0047"
+      ],
+      "related": [
+        "an_dynamic_implicit",
+        "load_wind"
+      ],
+      "tags": [
+        "analysis",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "an_steady_state_dynamic",
+      "type": "analysis",
+      "name_en": "Steady-state dynamic",
+      "name_zh": "稳态动力",
+      "desc_en": "`*STEADY STATE DYNAMICS` computes the harmonic response to frequency-domain loads. Use for vehicle-bridge harmonic excitation, machine vibration, and frequency response functions; define frequency range, modal or direct solution, and damping.",
+      "desc_zh": "`*STEADY STATE DYNAMICS` 计算频域荷载下的谐波响应。适用于车桥谐波激励、机械振动与频响函数；需定义频率范围、模态或直接解及阻尼。",
+      "abaqus": [
+        "*STEADY STATE DYNAMICS"
+      ],
+      "best_for": [
+        "harmonic response",
+        "frequency response"
+      ],
+      "avoid": "Do not use it for transient blast or impact; use direct integration instead.",
+      "checks": [
+        "frequency range",
+        "modal/direct",
+        "damping",
+        "load amplitude",
+        "frequency points"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0726"
+      ],
+      "related": [
+        "an_modal_dynamic",
+        "load_vehicle"
+      ],
+      "tags": [
+        "analysis",
+        "dynamic"
+      ]
+    },
+    {
+      "id": "an_soils",
+      "type": "analysis",
+      "name_en": "Soils and consolidation",
+      "name_zh": "土体与固结",
+      "desc_en": "`*SOILS, CONSOLIDATION` solves coupled pore-fluid flow and soil deformation. Use for foundation settlement, pore pressure, and staged construction; define permeability, void ratio, and consolidation time.",
+      "desc_zh": "`*SOILS, CONSOLIDATION` 求解孔隙流体渗流与土体变形耦合。适用于基础沉降、孔压与分期施工；需定义渗透系数、孔隙比与固结时间。",
+      "abaqus": [
+        "*SOILS, CONSOLIDATION",
+        "*PERMEABILITY"
+      ],
+      "best_for": [
+        "foundation settlement",
+        "soft soil",
+        "staged construction"
+      ],
+      "avoid": "Do not use a drained elastic soil model for undrained rapid loading without checking pore pressure.",
+      "checks": [
+        "permeability",
+        "consolidation time",
+        "drainage boundary",
+        "initial stress",
+        "staged loading"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0832"
+      ],
+      "related": [
+        "mat_mohr_coulomb",
+        "con_soil_structure"
+      ],
+      "tags": [
+        "analysis",
+        "soil"
+      ]
+    },
+    {
+      "id": "an_cel_sph",
+      "type": "analysis",
+      "name_en": "CEL and SPH",
+      "name_zh": "CEL 与 SPH",
+      "desc_en": "Coupled Eulerian-Lagrangian (CEL) and smoothed particle hydrodynamics (SPH) are Abaqus/Explicit capabilities for large deformation, fluid, debris, and impact problems. Use only when Lagrangian meshes would distort severely; define the Eulerian domain, initial void, and material interfaces carefully.",
+      "desc_zh": "耦合欧拉-拉格朗日（CEL）与光滑粒子流体动力学（SPH）是 Abaqus/Explicit 处理大变形、流体、碎片与冲击的能力。仅在拉格朗日网格严重畸变时使用；需谨慎定义欧拉域、初始空隙与材料界面。",
+      "abaqus": [
+        "*DYNAMIC, EXPLICIT"
+      ],
+      "best_for": [
+        "debris flow",
+        "ship collision",
+        "fluid-structure",
+        "large deformation"
+      ],
+      "avoid": "Do not use CEL/SPH for ordinary bridge static or modal analysis; the cost and complexity are unjustified.",
+      "checks": [
+        "Eulerian domain",
+        "initial void",
+        "material interface",
+        "mesh resolution",
+        "energy"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0386"
+      ],
+      "related": [
+        "an_dynamic_explicit",
+        "load_blast"
+      ],
+      "tags": [
+        "analysis",
+        "explicit"
+      ]
+    },
+    {
+      "id": "an_direct_cyclic",
+      "type": "analysis",
+      "name_en": "Direct cyclic",
+      "name_zh": "直接循环",
+      "desc_en": "`*DIRECT CYCLIC` finds a stabilized response to repeated loading, useful for low-cycle fatigue and shakedown. Use with a cyclic load definition and stable material model; verify that the stabilized cycle is reached.",
+      "desc_zh": "`*DIRECT CYCLIC` 求解重复荷载下的稳定响应，适用于低周疲劳与安定分析。需配合循环荷载定义与稳定材料模型，并验证已达到稳定循环。",
+      "abaqus": [
+        "*DIRECT CYCLIC"
+      ],
+      "best_for": [
+        "low-cycle fatigue",
+        "repeated traffic"
+      ],
+      "avoid": "Do not use direct cyclic for a single monotonic pushover or a transient impact.",
+      "checks": [
+        "cyclic load",
+        "stabilized cycle",
+        "material hysteresis",
+        "increment controls"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0615"
+      ],
+      "related": [
+        "mat_damage_umat",
+        "an_static"
+      ],
+      "tags": [
+        "analysis",
+        "fatigue"
+      ]
+    },
+    {
+      "id": "an_substructure",
+      "type": "analysis",
+      "name_en": "Substructuring",
+      "name_zh": "子结构",
+      "desc_en": "Substructuring condenses a linear substructure into a reduced stiffness/mass representation for repeated or coupled analyses. Use for foundation stiffness, repeated bridge components, or model-order reduction; retain enough modes for the frequency range.",
+      "desc_zh": "子结构将线性子结构凝聚为缩减刚度/质量表示，用于重复或耦合分析。适用于基础刚度、重复桥梁构件或模型降阶；需保留频率范围内足够模态。",
+      "abaqus": [
+        "*SUBSTRUCTURE"
+      ],
+      "best_for": [
+        "foundation stiffness",
+        "model reduction"
+      ],
+      "avoid": "Do not use substructuring when nonlinearity or damage inside the reduced region is important.",
+      "checks": [
+        "retained modes",
+        "interface nodes",
+        "frequency range",
+        "recovery"
+      ],
+      "source_ids": [
+        "M0047"
+      ],
+      "related": [
+        "an_frequency",
+        "con_soil_structure"
+      ],
+      "tags": [
+        "analysis",
+        "reduction"
+      ]
+    },
+    {
+      "id": "an_restart",
+      "type": "analysis",
+      "name_en": "Restart and staged construction",
+      "name_zh": "重启与分期施工",
+      "desc_en": "Use restart or multiple steps to represent staged construction, prestressing, and load history. Each stage must have a stable equilibrium and consistent boundary changes; store the restart data needed for subsequent stages.",
+      "desc_zh": "使用重启或多分析步表示分期施工、预应力与荷载历史。每个阶段需有稳定平衡与一致的边界变化；保存后续阶段所需的重启数据。",
+      "abaqus": [
+        "*RESTART, WRITE",
+        "*RESTART, READ",
+        "*STEP"
+      ],
+      "best_for": [
+        "construction stages",
+        "prestress",
+        "long-term loading"
+      ],
+      "avoid": "Do not apply the full dead load and prestress in one step when the construction sequence changes the load path.",
+      "checks": [
+        "stage sequence",
+        "boundary changes",
+        "restart files",
+        "equilibrium at each stage"
+      ],
+      "source_ids": [
+        "M0012",
+        "M0047"
+      ],
+      "related": [
+        "wf_analysis",
+        "con_cable_prestress"
+      ],
+      "tags": [
+        "analysis",
+        "staged"
+      ]
+    },
+    {
+      "id": "load_gravity",
+      "type": "load",
+      "name_en": "Gravity load",
+      "name_zh": "重力荷载",
+      "desc_en": "`*DLOAD, GRAV` applies acceleration to elements with mass. Define magnitude and direction in the consistent unit system; gravity requires `*DENSITY` on every material that contributes mass.",
+      "desc_zh": "`*DLOAD, GRAV` 对有质量的单元施加加速度。按一致单位制定义大小与方向；重力要求所有贡献质量的材料定义 `*DENSITY`。",
+      "abaqus": [
+        "*DLOAD, GRAV",
+        "*DENSITY"
+      ],
+      "best_for": [
+        "dead load",
+        "self-weight"
+      ],
+      "avoid": "Do not forget density on deck, pavement, barriers, or pier materials; missing density silently removes weight.",
+      "checks": [
+        "gravity magnitude",
+        "direction",
+        "density coverage",
+        "reaction sum"
+      ],
+      "source_ids": [
+        "M0031",
+        "M0032",
+        "M0047"
+      ],
+      "related": [
+        "wf_units",
+        "mat_elastic_concrete"
+      ],
+      "tags": [
+        "load",
+        "dead"
+      ]
+    },
+    {
+      "id": "load_pressure",
+      "type": "load",
+      "name_en": "Pressure load",
+      "name_zh": "压力荷载",
+      "desc_en": "`*DLOAD, P` applies normal pressure to a surface. Use for tire patches, wind pressure, water pressure, or uniform deck loads; check shell normal direction because positive pressure follows the element normal convention.",
+      "desc_zh": "`*DLOAD, P` 向面施加法向压力。适用于轮压、风压、水压或均布桥面荷载；需检查壳法向，因为正压力方向遵循单元法向约定。",
+      "abaqus": [
+        "*DLOAD, P"
+      ],
+      "best_for": [
+        "tire patch",
+        "wind pressure",
+        "water pressure",
+        "uniform deck load"
+      ],
+      "avoid": "Do not apply pressure to a shell with inconsistent normals; the load may reverse.",
+      "checks": [
+        "surface normal",
+        "pressure units",
+        "loaded face",
+        "resultant force"
+      ],
+      "source_ids": [
+        "M0031",
+        "M0047"
+      ],
+      "related": [
+        "load_gravity",
+        "load_wind"
+      ],
+      "tags": [
+        "load",
+        "pressure"
+      ]
+    },
+    {
+      "id": "load_concentrated",
+      "type": "load",
+      "name_en": "Concentrated load",
+      "name_zh": "集中荷载",
+      "desc_en": "`*CLOAD` applies nodal forces or moments. Use for point loads, wheel loads, or load introduction through a reference node; distribute over a realistic patch when local stress or punching is relevant.",
+      "desc_zh": "`*CLOAD` 施加节点力或力矩。适用于集中荷载、轮载或通过参考节点导入荷载；局部应力或冲切重要时应分布到真实作用面。",
+      "abaqus": [
+        "*CLOAD"
+      ],
+      "best_for": [
+        "point loads",
+        "wheel loads",
+        "load introduction"
+      ],
+      "avoid": "Do not apply a wheel load to a single shell node and claim local deck stress; use a patch or coupling.",
+      "checks": [
+        "node set",
+        "DOF",
+        "load units",
+        "load patch",
+        "reaction"
+      ],
+      "source_ids": [
+        "M0039",
+        "M0047"
+      ],
+      "related": [
+        "load_pressure",
+        "con_coupling"
+      ],
+      "tags": [
+        "load",
+        "concentrated"
+      ]
+    },
+    {
+      "id": "load_displacement",
+      "type": "load",
+      "name_en": "Prescribed displacement",
+      "name_zh": "强迫位移",
+      "desc_en": "`*BOUNDARY` prescribes displacements or rotations, often with an amplitude. Use for support settlement, bearing movement, actuator loading, or displacement-controlled tests; request reaction forces to close the equilibrium check.",
+      "desc_zh": "`*BOUNDARY` 施加位移或转角，可配幅值曲线。适用于支座沉降、支座位移、作动器加载或位移控制试验；需输出支反力以闭合平衡检查。",
+      "abaqus": [
+        "*BOUNDARY",
+        "*AMPLITUDE"
+      ],
+      "best_for": [
+        "settlement",
+        "bearing movement",
+        "displacement-controlled test"
+      ],
+      "avoid": "Do not prescribe a displacement at a node that is also free to carry the reaction you are trying to measure without a reference node.",
+      "checks": [
+        "DOF",
+        "amplitude",
+        "reaction force",
+        "support settlement"
+      ],
+      "source_ids": [
+        "M0041",
+        "M0044",
+        "M0047"
+      ],
+      "related": [
+        "load_seismic",
+        "out_rf"
+      ],
+      "tags": [
+        "load",
+        "displacement"
+      ]
+    },
+    {
+      "id": "load_temperature",
+      "type": "load",
+      "name_en": "Temperature and thermal gradient",
+      "name_zh": "温度与温度梯度",
+      "desc_en": "`*TEMPERATURE` defines a predefined temperature field; `*EXPANSION` converts it to thermal strain. Use for uniform temperature changes, vertical gradients, and solar/ambient histories; initial temperature must be consistent with the expansion zero.",
+      "desc_zh": "`*TEMPERATURE` 定义预定义温度场；`*EXPANSION` 将其转换为热应变。适用于整体温度变化、竖向梯度与日照/环境历程；初始温度需与膨胀零点一致。",
+      "abaqus": [
+        "*TEMPERATURE",
+        "*EXPANSION",
+        "*INITIAL CONDITIONS, TYPE=TEMPERATURE"
+      ],
+      "best_for": [
+        "uniform temperature",
+        "vertical gradient",
+        "thermal stress"
+      ],
+      "avoid": "Do not apply a temperature gradient as a mechanical load without checking the sign and thermal expansion reference.",
+      "checks": [
+        "initial temperature",
+        "expansion zero",
+        "temperature field",
+        "gradient direction",
+        "stress sign"
+      ],
+      "source_ids": [
+        "M0010",
+        "M0023",
+        "M0047",
+        "S0444",
+        "S1128"
+      ],
+      "related": [
+        "mat_thermal",
+        "an_heat_transfer"
+      ],
+      "tags": [
+        "load",
+        "thermal"
+      ]
+    },
+    {
+      "id": "load_prestress",
+      "type": "load",
+      "name_en": "Prestress",
+      "name_zh": "预应力",
+      "desc_en": "Prestress is a self-equilibrated initial state in tendons, cables, or prestressed concrete. Use `*INITIAL CONDITIONS, TYPE=STRESS`, temperature contraction, or staged tendon forces; verify the force after equilibrium and account for losses and construction sequence.",
+      "desc_zh": "预应力是预应力筋、拉索或预应力混凝土中的自平衡初始状态。可用 `*INITIAL CONDITIONS, TYPE=STRESS`、降温或分阶段张拉；平衡后需核对索力/预应力并考虑损失与施工顺序。",
+      "abaqus": [
+        "*INITIAL CONDITIONS, TYPE=STRESS",
+        "*TEMPERATURE",
+        "*EXPANSION"
+      ],
+      "best_for": [
+        "post-tensioned girders",
+        "stay cables",
+        "external tendons"
+      ],
+      "avoid": "Do not apply prestress as an external force that is removed after the step; it must remain in the structure.",
+      "checks": [
+        "initial stress sign",
+        "temperature drop",
+        "tendon force",
+        "loss",
+        "equilibrium"
+      ],
+      "source_ids": [
+        "M0023",
+        "M0010",
+        "M0047",
+        "S1004",
+        "S0690"
+      ],
+      "related": [
+        "con_cable_prestress",
+        "an_static"
+      ],
+      "tags": [
+        "load",
+        "prestress"
+      ]
+    },
+    {
+      "id": "load_moving",
+      "type": "load",
+      "name_en": "Moving load",
+      "name_zh": "移动荷载",
+      "desc_en": "A moving load changes position with time. For influence lines or quasi-static response, use sequential steps or amplitude-driven nodal loads; for true vehicle-bridge interaction, use a moving load subroutine, connector/contact vehicle model, or UEL. Record speed, path, axle spacing, and time step.",
+      "desc_zh": "移动荷载位置随时间变化。影响线或准静态响应可用顺序分析步或幅值驱动节点荷载；真实车桥耦合需采用移动荷载子程序、连接器/接触车辆模型或 UEL。需记录车速、路径、轴距与时间步。",
+      "abaqus": [
+        "*CLOAD",
+        "*AMPLITUDE",
+        "*DLOAD",
+        "VDLOAD"
+      ],
+      "best_for": [
+        "influence lines",
+        "vehicle-bridge interaction",
+        "railway"
+      ],
+      "avoid": "Do not model a high-speed moving load as a static midspan load when resonance or dynamic amplification matters.",
+      "checks": [
+        "speed",
+        "path",
+        "axle spacing",
+        "time step",
+        "amplitude",
+        "load patch"
+      ],
+      "source_ids": [
+        "M0044",
+        "M0031",
+        "M0047",
+        "S0606",
+        "S0827",
+        "S0735"
+      ],
+      "related": [
+        "an_dynamic_implicit",
+        "load_vehicle",
+        "con_vehicle_link"
+      ],
+      "tags": [
+        "load",
+        "moving"
+      ]
+    },
+    {
+      "id": "load_seismic",
+      "type": "load",
+      "name_en": "Seismic base motion",
+      "name_zh": "地震基底运动",
+      "desc_en": "Apply earthquake excitation as base acceleration, displacement, or force time history at the support nodes, or use response spectrum/modal methods for linear systems. Define the time history, direction, damping, and support excitation pattern; check base shear and drift.",
+      "desc_zh": "在支承节点施加地震加速度、位移或力时程，或对线性体系采用反应谱/模态方法。需定义时程、方向、阻尼与支承激励模式；检查基底剪力与位移角。",
+      "abaqus": [
+        "*BOUNDARY, TYPE=ACCELERATION",
+        "*AMPLITUDE",
+        "*MODAL DYNAMIC"
+      ],
+      "best_for": [
+        "bridge seismic",
+        "fragility",
+        "isolation"
+      ],
+      "avoid": "Do not apply a uniform acceleration to the whole model; seismic excitation enters through the supports.",
+      "checks": [
+        "time history",
+        "direction",
+        "damping",
+        "support pattern",
+        "base shear",
+        "drift"
+      ],
+      "source_ids": [
+        "M0030",
+        "M0041",
+        "M0044",
+        "M0047",
+        "S1047",
+        "S0772"
+      ],
+      "related": [
+        "an_dynamic_implicit",
+        "an_modal_dynamic",
+        "con_soil_structure"
+      ],
+      "tags": [
+        "load",
+        "seismic"
+      ]
+    },
+    {
+      "id": "load_wind",
+      "type": "load",
+      "name_en": "Wind load",
+      "name_zh": "风荷载",
+      "desc_en": "Wind loading is usually applied as a time-varying pressure field derived from wind-tunnel tests, CFD, or code coefficients. Map pressure to shell faces or nodal loads with the correct spatial and temporal correlation; aeroelastic effects require a coupled fluid-structure model.",
+      "desc_zh": "风荷载通常由风洞试验、CFD 或规范系数得到时变压力场。将压力映射到壳面或节点荷载，保持空间与时间相关性；气弹效应需流-固耦合模型。",
+      "abaqus": [
+        "*DLOAD, P",
+        "*AMPLITUDE"
+      ],
+      "best_for": [
+        "buffeting",
+        "flutter",
+        "wind pressure"
+      ],
+      "avoid": "Do not use a single static pressure coefficient for a long-span bridge flutter check.",
+      "checks": [
+        "wind profile",
+        "pressure coefficient",
+        "spatial correlation",
+        "time step",
+        "aeroelastic coupling"
+      ],
+      "source_ids": [
+        "M0031",
+        "M0044",
+        "M0047"
+      ],
+      "related": [
+        "load_pressure",
+        "an_dynamic_implicit"
+      ],
+      "tags": [
+        "load",
+        "wind"
+      ]
+    },
+    {
+      "id": "load_blast",
+      "type": "load",
+      "name_en": "Blast and impact",
+      "name_zh": "爆炸与冲击",
+      "desc_en": "Blast and impact are short-duration, high-rate loading problems. Use Abaqus/Explicit, strain-rate-dependent material data, element deletion or damage where calibrated, and CONWEP or incident-wave loading; verify energy balance and mesh sensitivity.",
+      "desc_zh": "爆炸与冲击是短时、高应变率问题。采用 Abaqus/Explicit、应变率相关材料、经标定的单元删除或损伤，以及 CONWEP 或入射波荷载；需检查能量平衡与网格敏感性。",
+      "abaqus": [
+        "*DYNAMIC, EXPLICIT",
+        "*INCIDENT WAVE INTERACTION",
+        "*INCIDENT WAVE PROPERTY"
+      ],
+      "best_for": [
+        "blast",
+        "vehicle collision",
+        "ship impact"
+      ],
+      "avoid": "Do not use a static or implicit model for a close-range blast without a validated simplified method.",
+      "checks": [
+        "strain rate",
+        "element deletion",
+        "CONWEP",
+        "energy balance",
+        "mesh sensitivity",
+        "contact"
+      ],
+      "source_ids": [
+        "M0030",
+        "M0047",
+        "S0534",
+        "S0498",
+        "S0480"
+      ],
+      "related": [
+        "an_dynamic_explicit",
+        "mat_cdp"
+      ],
+      "tags": [
+        "load",
+        "blast"
+      ]
+    },
+    {
+      "id": "load_vehicle",
+      "type": "load",
+      "name_en": "Vehicle load",
+      "name_zh": "车辆荷载",
+      "desc_en": "A vehicle can be represented as moving axle loads, a mass-spring-damper system, or a full multibody model. Match the representation to the question: static influence lines need only axle loads; ride comfort and bridge dynamics need vehicle mass, suspension, and contact.",
+      "desc_zh": "车辆可表示为移动轴载、质量-弹簧-阻尼系统或完整多体模型。表示方式应匹配问题：静力影响线只需轴载；行车舒适性与桥梁动力需车辆质量、悬架与接触。",
+      "abaqus": [
+        "*CLOAD",
+        "*MASS",
+        "*CONTACT PAIR",
+        "VDLOAD"
+      ],
+      "best_for": [
+        "highway vehicle",
+        "railway vehicle",
+        "moving load"
+      ],
+      "avoid": "Do not use a single concentrated load for a multi-axle vehicle when axle spacing affects the response.",
+      "checks": [
+        "axle loads",
+        "axle spacing",
+        "speed",
+        "suspension",
+        "contact",
+        "road roughness"
+      ],
+      "source_ids": [
+        "M0039",
+        "M0028",
+        "M0047",
+        "S0606",
+        "S0735",
+        "S0511"
+      ],
+      "related": [
+        "load_moving",
+        "con_vehicle_link",
+        "an_dynamic_implicit"
+      ],
+      "tags": [
+        "load",
+        "vehicle"
+      ]
+    },
+    {
+      "id": "load_construction",
+      "type": "load",
+      "name_en": "Construction stage load",
+      "name_zh": "施工阶段荷载",
+      "desc_en": "Bridges are built in stages: girders erected, deck cast, prestressed, pavement added, and barriers installed. Model the sequence with element birth/death, staged boundary conditions, and prestress; the final dead-load state depends on the sequence.",
+      "desc_zh": "桥梁分阶段施工：架梁、浇筑桥面、张拉预应力、铺装与安装护栏。用单元生死、分阶段边界与预应力模拟；最终恒载状态取决于施工顺序。",
+      "abaqus": [
+        "*MODEL CHANGE",
+        "*STEP",
+        "*RESTART"
+      ],
+      "best_for": [
+        "precast girders",
+        "segmental construction",
+        "cable-stayed erection"
+      ],
+      "avoid": "Do not apply the final dead load in one step if the construction sequence changes the internal forces.",
+      "checks": [
+        "stage sequence",
+        "element birth/death",
+        "prestress timing",
+        "support changes",
+        "final state"
+      ],
+      "source_ids": [
+        "M0012",
+        "M0047",
+        "S1004",
+        "S0690"
+      ],
+      "related": [
+        "an_restart",
+        "load_prestress"
+      ],
+      "tags": [
+        "load",
+        "construction"
+      ]
+    },
+    {
+      "id": "load_thermal_gradient",
+      "type": "load",
+      "name_en": "Thermal gradient",
+      "name_zh": "温度梯度",
+      "desc_en": "Bridge codes prescribe vertical and transverse temperature gradients for service design. Apply the gradient through the cross-section or through a heat-transfer analysis; account for different thermal expansion of steel, concrete, and asphalt.",
+      "desc_zh": "桥梁规范规定服役设计的竖向与横向温度梯度。可通过截面温度场或热传导分析施加；需考虑钢、混凝土与沥青热膨胀差异。",
+      "abaqus": [
+        "*TEMPERATURE",
+        "*EXPANSION",
+        "*FIELD"
+      ],
+      "best_for": [
+        "service thermal effects",
+        "composite bridges"
+      ],
+      "avoid": "Do not assume a uniform temperature when the design code requires a vertical gradient.",
+      "checks": [
+        "gradient shape",
+        "expansion coefficients",
+        "composite section",
+        "support restraints"
+      ],
+      "source_ids": [
+        "M0010",
+        "M0047",
+        "S0444",
+        "S1128"
+      ],
+      "related": [
+        "load_temperature",
+        "mat_thermal"
+      ],
+      "tags": [
+        "load",
+        "thermal"
+      ]
+    },
+    {
+      "id": "out_u",
+      "type": "output",
+      "name_en": "Displacement U",
+      "name_zh": "位移 U",
+      "desc_en": "Nodal displacement output `U` gives translations and rotations. Use for deflection, support movement, mode shapes, and drift; compare with code limits or test data.",
+      "desc_zh": "节点位移输出 `U` 给出平动与转角。用于挠度、支承位移、振型与位移角；与规范限值或试验数据对比。",
+      "abaqus": [
+        "*NODE OUTPUT",
+        "U"
+      ],
+      "best_for": [
+        "deflection",
+        "mode shape",
+        "drift"
+      ],
+      "avoid": "Do not report displacement at a single node without stating the load case and sign convention.",
+      "checks": [
+        "node set",
+        "component",
+        "step/frame",
+        "sign convention"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "out_rf",
+        "an_frequency"
+      ],
+      "tags": [
+        "output",
+        "displacement"
+      ]
+    },
+    {
+      "id": "out_s",
+      "type": "output",
+      "name_en": "Stress S",
+      "name_zh": "应力 S",
+      "desc_en": "Element stress output `S` is available at integration points; shell stresses can be requested at section points. Use for stress checks, yielding, and damage; distinguish membrane/bending and top/bottom shell surfaces.",
+      "desc_zh": "单元应力输出 `S` 位于积分点；壳应力可按截面点输出。用于应力校核、屈服与损伤；需区分膜/弯曲及壳顶/底面。",
+      "abaqus": [
+        "*ELEMENT OUTPUT",
+        "S"
+      ],
+      "best_for": [
+        "stress check",
+        "yielding",
+        "shell surface stress"
+      ],
+      "avoid": "Do not compare integration-point stress directly with a code allowable without averaging and section-point interpretation.",
+      "checks": [
+        "section point",
+        "integration point",
+        "averaging",
+        "units"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "out_sdeg",
+        "mat_steel_plastic"
+      ],
+      "tags": [
+        "output",
+        "stress"
+      ]
+    },
+    {
+      "id": "out_rf",
+      "type": "output",
+      "name_en": "Reaction force RF",
+      "name_zh": "支反力 RF",
+      "desc_en": "Reaction force output `RF` (and reaction moment `RM` where available) closes the equilibrium check. Sum reactions over supports and compare with applied loads; unexpected residual indicates missing constraints, unconnected nodes, or wrong load direction.",
+      "desc_zh": "支反力输出 `RF`（及可用的反力矩 `RM`）用于闭合平衡检查。对所有支承求和并与施加荷载比较；异常残差说明约束缺失、节点未连接或荷载方向错误。",
+      "abaqus": [
+        "*NODE OUTPUT",
+        "RF",
+        "RM"
+      ],
+      "best_for": [
+        "equilibrium check",
+        "bearing reactions"
+      ],
+      "avoid": "Do not ignore a reaction sum mismatch; find the missing load path before trusting results.",
+      "checks": [
+        "sum of RF",
+        "applied load",
+        "moment equilibrium",
+        "support set"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "wf_verify",
+        "load_gravity"
+      ],
+      "tags": [
+        "output",
+        "reaction"
+      ]
+    },
+    {
+      "id": "out_sdeg",
+      "type": "output",
+      "name_en": "Stiffness degradation SDEG",
+      "name_zh": "刚度退化 SDEG",
+      "desc_en": "`SDEG` is the concrete damaged plasticity stiffness degradation variable, ranging from 0 (undamaged) to 1 (fully degraded). Use with `DAMAGET` and `DAMAGEC` to locate tensile/compressive damage; interpret with care because it is not a crack width.",
+      "desc_zh": "`SDEG` 是混凝土损伤塑性刚度退化变量，0 表示未损伤，1 表示完全退化。配合 `DAMAGET` 与 `DAMAGEC` 定位拉伸/压缩损伤；注意它不是裂缝宽度。",
+      "abaqus": [
+        "*ELEMENT OUTPUT",
+        "SDEG",
+        "DAMAGET",
+        "DAMAGEC"
+      ],
+      "best_for": [
+        "concrete damage",
+        "cracking",
+        "crushing"
+      ],
+      "avoid": "Do not equate SDEG directly with crack width or code damage index without calibration.",
+      "checks": [
+        "damage variable",
+        "tension/compression",
+        "mesh sensitivity",
+        "post-processing"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0037",
+        "M0047",
+        "S0337"
+      ],
+      "related": [
+        "mat_cdp",
+        "out_peeq"
+      ],
+      "tags": [
+        "output",
+        "damage"
+      ]
+    },
+    {
+      "id": "out_peeq",
+      "type": "output",
+      "name_en": "Equivalent plastic strain PEEQ",
+      "name_zh": "等效塑性应变 PEEQ",
+      "desc_en": "`PEEQ` measures accumulated equivalent plastic strain in metal plasticity and can indicate yielding and ductility demand. Use with `PE` and `LE` to distinguish elastic and plastic response.",
+      "desc_zh": "`PEEQ` 表示金属塑性中累积等效塑性应变，可指示屈服与延性需求。配合 `PE` 与 `LE` 区分弹性与塑性响应。",
+      "abaqus": [
+        "*ELEMENT OUTPUT",
+        "PEEQ",
+        "PE",
+        "LE"
+      ],
+      "best_for": [
+        "steel yielding",
+        "dampers",
+        "rebar"
+      ],
+      "avoid": "Do not use PEEQ for concrete CDP damage; CDP uses SDEG and damage variables.",
+      "checks": [
+        "plastic strain",
+        "yielding",
+        "ductility",
+        "section point"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047",
+        "S1047"
+      ],
+      "related": [
+        "mat_steel_plastic",
+        "out_sdeg"
+      ],
+      "tags": [
+        "output",
+        "strain"
+      ]
+    },
+    {
+      "id": "out_le",
+      "type": "output",
+      "name_en": "Logarithmic strain LE",
+      "name_zh": "对数应变 LE",
+      "desc_en": "`LE` is logarithmic strain, suitable for finite-strain and nonlinear geometry analyses. Use with `U` and `S` for large-deformation bridge components, bearings, and impact details.",
+      "desc_zh": "`LE` 为对数应变，适用于有限应变与几何非线性分析。配合 `U` 与 `S` 用于大变形桥梁构件、支座与冲击细节。",
+      "abaqus": [
+        "*ELEMENT OUTPUT",
+        "LE"
+      ],
+      "best_for": [
+        "large deformation",
+        "NLGEOM",
+        "impact"
+      ],
+      "avoid": "Do not interpret LE as small-strain engineering strain in a linear analysis.",
+      "checks": [
+        "NLGEOM",
+        "strain measure",
+        "section point",
+        "mesh"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "out_peeq",
+        "an_dynamic_explicit"
+      ],
+      "tags": [
+        "output",
+        "strain"
+      ]
+    },
+    {
+      "id": "out_energy",
+      "type": "output",
+      "name_en": "Energy output",
+      "name_zh": "能量输出",
+      "desc_en": "Energy output (`ALLIE`, `ALLKE`, `ALLSE`, `ALLPD`, `ALLAE`, and hourglass energy) checks conservation and stability. In explicit dynamics, kinetic and internal energy should evolve consistently; excessive artificial strain energy or hourglass energy invalidates results.",
+      "desc_zh": "能量输出（`ALLIE`、`ALLKE`、`ALLSE`、`ALLPD`、`ALLAE` 与沙漏能）用于检查能量守恒与稳定性。显式动力中动能与内能应合理演化；过大的人工应变能或沙漏能意味着结果无效。",
+      "abaqus": [
+        "*ENERGY OUTPUT",
+        "ALLIE",
+        "ALLKE",
+        "ALLAE"
+      ],
+      "best_for": [
+        "explicit dynamics",
+        "impact",
+        "stability check"
+      ],
+      "avoid": "Do not accept an explicit result with artificial energy or hourglass energy comparable to internal energy.",
+      "checks": [
+        "energy ratio",
+        "hourglass energy",
+        "artificial strain energy",
+        "kinetic energy"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047",
+        "M0030"
+      ],
+      "related": [
+        "an_dynamic_explicit",
+        "mesh_hourglass"
+      ],
+      "tags": [
+        "output",
+        "energy"
+      ]
+    },
+    {
+      "id": "out_history",
+      "type": "output",
+      "name_en": "History output",
+      "name_zh": "历程输出",
+      "desc_en": "History output records selected variables at nodes, elements, or regions over time. Use for reactions, displacements, cable forces, energy, and local stress at a critical point; define the set explicitly and avoid requesting every DOF.",
+      "desc_zh": "历程输出按时间记录节点、单元或区域上的选定变量。用于支反力、位移、索力、能量与关键点局部应力；需显式定义集合，避免输出所有自由度。",
+      "abaqus": [
+        "*OUTPUT, HISTORY",
+        "*NODE OUTPUT",
+        "*ELEMENT OUTPUT"
+      ],
+      "best_for": [
+        "time histories",
+        "reactions",
+        "cable force"
+      ],
+      "avoid": "Do not request only field output when a time history is needed for modal or dynamic interpretation.",
+      "checks": [
+        "history set",
+        "variable",
+        "time step",
+        "frequency"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "out_rf",
+        "out_energy"
+      ],
+      "tags": [
+        "output",
+        "history"
+      ]
+    },
+    {
+      "id": "out_odb",
+      "type": "output",
+      "name_en": "ODB extraction",
+      "name_zh": "ODB 结果提取",
+      "desc_en": "Abaqus ODB results are accessed with `odbAccess` in Python or CAE. Extract steps, frames, field outputs, history outputs, and section points programmatically; document the ODB path, Abaqus version, and extraction script for reproducibility.",
+      "desc_zh": "Abaqus ODB 结果可通过 Python `odbAccess` 或 CAE 访问。以程序方式提取分析步、帧、场输出、历程输出与截面点；记录 ODB 路径、Abaqus 版本与提取脚本以保证可复现。",
+      "abaqus": [
+        "odbAccess",
+        "openOdb",
+        "fieldOutputs",
+        "historyRegions"
+      ],
+      "best_for": [
+        "post-processing",
+        "automation",
+        "reports"
+      ],
+      "avoid": "Do not extract values without recording the step, frame, section point, and averaging rule.",
+      "checks": [
+        "ODB path",
+        "step/frame",
+        "section point",
+        "averaging",
+        "script"
+      ],
+      "source_ids": [
+        "M0006",
+        "M0002",
+        "M0047"
+      ],
+      "related": [
+        "out_history",
+        "wf_document"
+      ],
+      "tags": [
+        "output",
+        "postprocessing"
+      ]
+    },
+    {
+      "id": "out_modal",
+      "type": "output",
+      "name_en": "Modal results",
+      "name_zh": "模态结果",
+      "desc_en": "Modal results include eigenvalues, frequencies, mode shapes, generalized mass, and participation factors. Check mode shape symmetry, mass participation, and whether local modes dominate; compare with measured or code-based estimates.",
+      "desc_zh": "模态结果包括特征值、频率、振型、广义质量与参与系数。检查振型对称性、质量参与系数及是否由局部模态主导；与实测或规范估算对比。",
+      "abaqus": [
+        "*FREQUENCY",
+        "*NODE OUTPUT",
+        "U"
+      ],
+      "best_for": [
+        "modal analysis",
+        "frequency checks"
+      ],
+      "avoid": "Do not report only the first frequency without checking mode shape and participation.",
+      "checks": [
+        "frequency",
+        "mode shape",
+        "participation",
+        "local modes",
+        "damping"
+      ],
+      "source_ids": [
+        "M0024",
+        "M0018",
+        "M0047",
+        "S1066"
+      ],
+      "related": [
+        "an_frequency",
+        "out_u"
+      ],
+      "tags": [
+        "output",
+        "modal"
+      ]
+    },
+    {
+      "id": "pit_units",
+      "type": "pitfall",
+      "name_en": "Mixed unit systems",
+      "name_zh": "单位制混用",
+      "desc_en": "Mixing metres with MPa, or kg/m3 with N/mm2, silently scales stiffness, mass, and stress. Always write the unit system in the model card and check E, density, gravity, and load magnitudes together.",
+      "desc_zh": "米与 MPa、kg/m3 与 N/mm2 混用会静默缩放刚度、质量与应力。必须在模型卡写明单位制，并联合检查 E、密度、重力与荷载量级。",
+      "abaqus": [],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "A model can run without error and still be physically meaningless because of units.",
+      "checks": [
+        "unit manifest",
+        "E/density exponent",
+        "gravity",
+        "load magnitude"
+      ],
+      "source_ids": [
+        "M0001",
+        "M0007"
+      ],
+      "related": [
+        "wf_units",
+        "mat_elastic_concrete"
+      ],
+      "tags": [
+        "pitfall",
+        "units"
+      ]
+    },
+    {
+      "id": "pit_beam_orientation",
+      "type": "pitfall",
+      "name_en": "Beam orientation error",
+      "name_zh": "梁方向错误",
+      "desc_en": "The beam section orientation line and the local 1/2 axes determine which section dimension is depth and which is width. A 90-degree orientation error swaps bending stiffness and produces plausible but wrong deflections.",
+      "desc_zh": "梁截面方向线与局部 1/2 轴决定截面尺寸对应高度还是宽度。90° 方向错误会交换抗弯刚度，产生看似合理但错误的挠度。",
+      "abaqus": [
+        "*BEAM SECTION"
+      ],
+      "best_for": [
+        "grillage",
+        "piers",
+        "pylons"
+      ],
+      "avoid": "Do not copy a beam section block between horizontal and vertical members without rechecking orientation.",
+      "checks": [
+        "orientation line",
+        "section dimensions",
+        "local axes",
+        "deflection sanity check"
+      ],
+      "source_ids": [
+        "M0042",
+        "M0047"
+      ],
+      "related": [
+        "sec_beam_rect",
+        "el_b31"
+      ],
+      "tags": [
+        "pitfall",
+        "beam"
+      ]
+    },
+    {
+      "id": "pit_shell_normal",
+      "type": "pitfall",
+      "name_en": "Inconsistent shell normals",
+      "name_zh": "壳法向不一致",
+      "desc_en": "Pressure and contact act along shell normals. Inconsistent normals can reverse loads or create contact on the wrong side; check normal direction before applying pressure or defining contact surfaces.",
+      "desc_zh": "压力与接触沿壳法向作用。法向不一致会反向加载或使接触定义在错误一侧；施加压力或定义接触面前需检查法向。",
+      "abaqus": [
+        "*SHELL SECTION",
+        "*DLOAD, P",
+        "*SURFACE"
+      ],
+      "best_for": [
+        "shell models"
+      ],
+      "avoid": "Do not assume a positive pressure always acts downward; it follows the shell normal convention.",
+      "checks": [
+        "normal check",
+        "pressure sign",
+        "contact side",
+        "surface definition"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0031",
+        "M0011"
+      ],
+      "related": [
+        "el_s4r",
+        "load_pressure"
+      ],
+      "tags": [
+        "pitfall",
+        "shell"
+      ]
+    },
+    {
+      "id": "pit_zero_length_spring",
+      "type": "pitfall",
+      "name_en": "Zero-length spring",
+      "name_zh": "零长度弹簧",
+      "desc_en": "SPRINGA acts along the line between its two nodes; coincident nodes create a zero-length spring and an invalid or singular stiffness. Offset the pier top by the bearing height so the spring has a physical length.",
+      "desc_zh": "SPRINGA 沿两节点连线作用；重合节点形成零长度弹簧，导致无效或奇异刚度。应将墩顶偏移支座高度，使弹簧具有物理长度。",
+      "abaqus": [
+        "*ELEMENT, TYPE=SPRINGA",
+        "*SPRING"
+      ],
+      "best_for": [
+        "bearing springs",
+        "soil springs"
+      ],
+      "avoid": "Do not place a spring between coincident nodes to represent a bearing.",
+      "checks": [
+        "node separation",
+        "spring length",
+        "bearing height",
+        "singularity"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0028"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "el_springa"
+      ],
+      "tags": [
+        "pitfall",
+        "spring"
+      ]
+    },
+    {
+      "id": "pit_missing_bc",
+      "type": "pitfall",
+      "name_en": "Missing or insufficient supports",
+      "name_zh": "约束不足",
+      "desc_en": "A bridge model needs a stable load path to ground in all relevant directions. Missing supports produce rigid-body modes, singular stiffness, or unrealistic displacements; check reactions and rigid-body modes before interpreting results.",
+      "desc_zh": "桥梁模型在所有相关方向都需稳定传力至地面。约束不足会产生刚体模态、奇异刚度或不真实位移；解释结果前检查支反力与刚体模态。",
+      "abaqus": [
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not fix every node to make the model run; that hides the real bearing behavior.",
+      "checks": [
+        "rigid-body modes",
+        "reaction sum",
+        "support DOF",
+        "bearing releases"
+      ],
+      "source_ids": [
+        "M0041",
+        "M0047"
+      ],
+      "related": [
+        "wf_assembly",
+        "con_bearing_fixed"
+      ],
+      "tags": [
+        "pitfall",
+        "constraints"
+      ]
+    },
+    {
+      "id": "pit_overconstraint",
+      "type": "pitfall",
+      "name_en": "Overconstraint",
+      "name_zh": "过约束",
+      "desc_en": "Tying the same interface with tie, coupling, equation, and shared nodes can overconstrain DOFs, causing solver warnings, distorted reactions, or failure to converge. Use one primary connection mechanism and check constraint equations.",
+      "desc_zh": "同一界面同时用 tie、coupling、equation 与共享节点会过约束自由度，导致警告、支反力失真或不收敛。应只用一种主要连接机制并检查约束方程。",
+      "abaqus": [
+        "*TIE",
+        "*COUPLING",
+        "*EQUATION",
+        "*MPC"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not add constraints until the solver stops complaining without understanding the mechanism.",
+      "checks": [
+        "constraint equations",
+        "redundant DOFs",
+        "solver warnings",
+        "reaction check"
+      ],
+      "source_ids": [
+        "M0009",
+        "M0033",
+        "M0025",
+        "M0021"
+      ],
+      "related": [
+        "con_tie",
+        "con_coupling",
+        "con_equation"
+      ],
+      "tags": [
+        "pitfall",
+        "constraints"
+      ]
+    },
+    {
+      "id": "pit_density",
+      "type": "pitfall",
+      "name_en": "Missing density",
+      "name_zh": "缺少密度",
+      "desc_en": "Gravity, dynamics, and modal analysis require mass. If a material has no `*DENSITY`, its elements contribute no self-weight or inertia, producing a light and dynamically wrong bridge.",
+      "desc_zh": "重力、动力与模态分析都需要质量。若材料未定义 `*DENSITY`，其单元不贡献自重与惯性，导致桥梁偏轻且动力特性错误。",
+      "abaqus": [
+        "*DENSITY"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not forget pavement, barriers, or ballast mass when they are modeled as separate materials.",
+      "checks": [
+        "density on all materials",
+        "total mass",
+        "gravity reaction",
+        "modal frequency"
+      ],
+      "source_ids": [
+        "M0032",
+        "M0047"
+      ],
+      "related": [
+        "load_gravity",
+        "an_frequency"
+      ],
+      "tags": [
+        "pitfall",
+        "mass"
+      ]
+    },
+    {
+      "id": "pit_cdp_units",
+      "type": "pitfall",
+      "name_en": "CDP parameter units",
+      "name_zh": "CDP 参数单位",
+      "desc_en": "CDP stress and strain tables must be in the model's stress and strain units; stress must match E and loads, and strains are dimensionless. Mixing MPa stresses with Pa modulus produces meaningless damage.",
+      "desc_zh": "CDP 应力与应变表必须使用模型应力/应变单位；应力需与 E 和荷载一致，应变为无量纲。MPa 应力与 Pa 模量混用会产生无意义损伤。",
+      "abaqus": [
+        "*CONCRETE DAMAGED PLASTICITY",
+        "*CONCRETE COMPRESSION HARDENING",
+        "*CONCRETE TENSION STIFFENING"
+      ],
+      "best_for": [
+        "CDP models"
+      ],
+      "avoid": "Do not paste a CDP table from a textbook without checking its unit system and concrete grade.",
+      "checks": [
+        "stress units",
+        "strain definition",
+        "hardening/softening sign",
+        "damage range 0-1"
+      ],
+      "source_ids": [
+        "M0037",
+        "M0038",
+        "M0036"
+      ],
+      "related": [
+        "mat_cdp",
+        "wf_units"
+      ],
+      "tags": [
+        "pitfall",
+        "material"
+      ]
+    },
+    {
+      "id": "pit_section_assignment",
+      "type": "pitfall",
+      "name_en": "Unassigned or wrong section",
+      "name_zh": "截面未分配或分配错误",
+      "desc_en": "Every element must belong to an element set with a section assignment. Unassigned elements cause errors; wrong section assignments can silently give the wrong thickness or stiffness.",
+      "desc_zh": "每个单元必须属于已分配截面的单元集。未分配单元会报错；错误截面会静默给出错误厚度或刚度。",
+      "abaqus": [
+        "*ELSET",
+        "*SHELL SECTION",
+        "*SOLID SECTION",
+        "*BEAM SECTION"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not assume the last section assignment covers all elements; verify element set coverage.",
+      "checks": [
+        "element set coverage",
+        "section thickness",
+        "material",
+        "duplicate assignment"
+      ],
+      "source_ids": [
+        "M0027",
+        "M0016",
+        "M0015"
+      ],
+      "related": [
+        "wf_section",
+        "sec_shell"
+      ],
+      "tags": [
+        "pitfall",
+        "section"
+      ]
+    },
+    {
+      "id": "pit_mesh_hourglass",
+      "type": "pitfall",
+      "name_en": "Hourglassing",
+      "name_zh": "沙漏模式",
+      "desc_en": "Reduced-integration elements can form zero-energy hourglass patterns, especially in coarse or dynamically loaded meshes. Monitor hourglass energy and refine or switch element formulation when it is significant.",
+      "desc_zh": "减缩积分单元可能形成零能沙漏模式，尤其在粗网格或动力荷载下。需监测沙漏能，显著时细化网格或更换单元公式。",
+      "abaqus": [
+        "*SECTION CONTROLS, HOURGLASS=ENHANCED"
+      ],
+      "best_for": [
+        "C3D8R",
+        "S4R"
+      ],
+      "avoid": "Do not accept a deformed shape with checkerboard hourglass modes as a physical result.",
+      "checks": [
+        "hourglass energy",
+        "mesh quality",
+        "section controls",
+        "element formulation"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0003"
+      ],
+      "related": [
+        "mesh_hourglass",
+        "el_c3d8r"
+      ],
+      "tags": [
+        "pitfall",
+        "mesh"
+      ]
+    },
+    {
+      "id": "pit_rigid_modes",
+      "type": "pitfall",
+      "name_en": "Spurious rigid-body modes",
+      "name_zh": "虚假刚体模态",
+      "desc_en": "Unconnected components, missing supports, or unrestrained bearing directions produce zero-frequency modes. Check connectivity and support releases before trusting modal or static results.",
+      "desc_zh": "未连接部件、约束缺失或支座方向未约束会产生零频模态。模态或静力结果可信前应检查连通性与支承释放。",
+      "abaqus": [
+        "*FREQUENCY",
+        "*BOUNDARY"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not add arbitrary constraints to eliminate zero modes without finding the disconnected or unrestrained part.",
+      "checks": [
+        "zero eigenvalues",
+        "component connectivity",
+        "support releases",
+        "constraint set"
+      ],
+      "source_ids": [
+        "M0024",
+        "M0041"
+      ],
+      "related": [
+        "an_frequency",
+        "pit_missing_bc"
+      ],
+      "tags": [
+        "pitfall",
+        "modal"
+      ]
+    },
+    {
+      "id": "pit_step_order",
+      "type": "pitfall",
+      "name_en": "Wrong step sequence",
+      "name_zh": "分析步顺序错误",
+      "desc_en": "Gravity, prestress, service load, and dynamic excitation must be applied in a physically meaningful order. Applying live load before gravity equilibrium, or changing supports without a staged step, gives the wrong initial state.",
+      "desc_zh": "重力、预应力、服役荷载与动力激励必须按物理合理顺序施加。在重力平衡前施加活载，或无分析步地改变支承，会得到错误初始状态。",
+      "abaqus": [
+        "*STEP",
+        "*STATIC",
+        "*DYNAMIC"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not combine construction, prestress, and service load in one step when their sequence affects internal forces.",
+      "checks": [
+        "step order",
+        "initial conditions",
+        "load activation",
+        "support changes"
+      ],
+      "source_ids": [
+        "M0012",
+        "M0013"
+      ],
+      "related": [
+        "wf_analysis",
+        "load_construction"
+      ],
+      "tags": [
+        "pitfall",
+        "analysis"
+      ]
+    },
+    {
+      "id": "pit_prestress",
+      "type": "pitfall",
+      "name_en": "Prestress sign and loss",
+      "name_zh": "预应力符号与损失",
+      "desc_en": "Prestress must have the correct sign and remain self-equilibrated; tendons in compression or cables with wrong initial stress can lose tension under gravity. Account for immediate and time-dependent losses when service response matters.",
+      "desc_zh": "预应力必须符号正确且自平衡；预应力筋受压或拉索初始应力错误会在重力下失去张力。服役响应重要时需考虑瞬时与长期损失。",
+      "abaqus": [
+        "*INITIAL CONDITIONS, TYPE=STRESS",
+        "*TEMPERATURE",
+        "*EXPANSION"
+      ],
+      "best_for": [
+        "prestressed bridges",
+        "cable-stayed",
+        "suspension"
+      ],
+      "avoid": "Do not apply prestress as a nodal load that vanishes after the step.",
+      "checks": [
+        "stress sign",
+        "cable tension",
+        "tendon force",
+        "loss",
+        "equilibrium"
+      ],
+      "source_ids": [
+        "M0023",
+        "M0010",
+        "S1004",
+        "S0444"
+      ],
+      "related": [
+        "con_cable_prestress",
+        "load_prestress"
+      ],
+      "tags": [
+        "pitfall",
+        "prestress"
+      ]
+    },
+    {
+      "id": "pit_contact",
+      "type": "pitfall",
+      "name_en": "Contact instability",
+      "name_zh": "接触不稳定",
+      "desc_en": "Contact can cause rigid-body motion, chatter, or convergence failure if initial gaps, master/slave choices, friction, or stabilization are wrong. Use small initial adjustments, damping/stabilization with caution, and check contact forces and energy.",
+      "desc_zh": "若初始间隙、主从面、摩擦或稳定化设置不当，接触会引起刚体运动、颤振或不收敛。应小量调整初始间隙、谨慎使用阻尼/稳定化，并检查接触力与能量。",
+      "abaqus": [
+        "*CONTACT PAIR",
+        "*CONTACT CONTROLS"
+      ],
+      "best_for": [
+        "impact",
+        "bearing contact",
+        "interface slip"
+      ],
+      "avoid": "Do not hide contact chatter with large stabilization without checking that the force is physical.",
+      "checks": [
+        "initial gap",
+        "master/slave",
+        "friction",
+        "contact forces",
+        "energy"
+      ],
+      "source_ids": [
+        "M0034",
+        "M0047"
+      ],
+      "related": [
+        "con_contact",
+        "an_dynamic_explicit"
+      ],
+      "tags": [
+        "pitfall",
+        "contact"
+      ]
+    },
+    {
+      "id": "pit_tie_master",
+      "type": "pitfall",
+      "name_en": "Wrong tie master/slave",
+      "name_zh": "绑定主从面错误",
+      "desc_en": "Tying a coarse master to a fine slave is generally preferred; reversing them can produce poor load transfer and local distortion. Check surface normals, adjustment, and whether the tie should transmit only part of the interface.",
+      "desc_zh": "通常宜将粗网格作为主面、细网格作为从面；反向设置会导致传力不良与局部畸变。需检查面法向、调整与绑定是否应传递整个界面。",
+      "abaqus": [
+        "*TIE",
+        "*SURFACE"
+      ],
+      "best_for": [
+        "mesh transition",
+        "shell-solid connection"
+      ],
+      "avoid": "Do not tie a large flexible surface to a small stiff surface without checking the resulting constraint distribution.",
+      "checks": [
+        "master/slave",
+        "surface normals",
+        "adjust",
+        "interface forces"
+      ],
+      "source_ids": [
+        "M0009",
+        "M0011"
+      ],
+      "related": [
+        "con_tie",
+        "mesh_tie"
+      ],
+      "tags": [
+        "pitfall",
+        "constraint"
+      ]
+    },
+    {
+      "id": "pit_modal_bc",
+      "type": "pitfall",
+      "name_en": "Artificial modal constraints",
+      "name_zh": "模态人为约束",
+      "desc_en": "Fixing nodes to suppress zero modes or to make a modal model run can change the mode shapes and frequencies. Use the real support conditions and check that the first modes are physical.",
+      "desc_zh": "为抑制零模态或让模态模型运行而固定节点，会改变振型与频率。应使用真实支承条件，并检查前几阶模态是否具有物理意义。",
+      "abaqus": [
+        "*BOUNDARY",
+        "*FREQUENCY"
+      ],
+      "best_for": [
+        "modal models"
+      ],
+      "avoid": "Do not constrain a bridge end that actually has expansion bearings.",
+      "checks": [
+        "support releases",
+        "mode shapes",
+        "frequencies",
+        "mass participation"
+      ],
+      "source_ids": [
+        "M0024",
+        "M0041"
+      ],
+      "related": [
+        "con_modal_support",
+        "an_frequency"
+      ],
+      "tags": [
+        "pitfall",
+        "modal"
+      ]
+    },
+    {
+      "id": "pit_gravity",
+      "type": "pitfall",
+      "name_en": "Gravity direction and magnitude",
+      "name_zh": "重力方向与大小",
+      "desc_en": "Gravity must act downward in the global vertical direction with a magnitude consistent with the unit system. A sign error reverses self-weight; a wrong magnitude scales all dead-load effects.",
+      "desc_zh": "重力必须沿全局竖向向下，大小与单位制一致。符号错误会反向施加自重；大小错误会整体缩放恒载效应。",
+      "abaqus": [
+        "*DLOAD, GRAV"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not use g=9.81 in a mm-t-s system without converting to 9810 mm/s2.",
+      "checks": [
+        "direction vector",
+        "gravity value",
+        "unit system",
+        "reaction sign"
+      ],
+      "source_ids": [
+        "M0031",
+        "M0047"
+      ],
+      "related": [
+        "load_gravity",
+        "wf_units"
+      ],
+      "tags": [
+        "pitfall",
+        "load"
+      ]
+    },
+    {
+      "id": "pit_cable_slack",
+      "type": "pitfall",
+      "name_en": "Cable compression or slack",
+      "name_zh": "拉索受压或松弛",
+      "desc_en": "Cables and hangers cannot carry compression. If the model allows compression, the cable force may become negative and the structural system will appear stiffer than reality; use tension-only truss behavior and check for slack.",
+      "desc_zh": "拉索与吊杆不能受压。若模型允许受压，索力可能为负，结构会显得比真实更刚；应采用只受拉桁架并检查松弛。",
+      "abaqus": [
+        "*TRUSS SECTION, NO COMPRESSION"
+      ],
+      "best_for": [
+        "cable-stayed",
+        "suspension",
+        "tied arch"
+      ],
+      "avoid": "Do not report negative cable force as valid without checking the tension-only flag and initial state.",
+      "checks": [
+        "NO COMPRESSION",
+        "cable force sign",
+        "slack",
+        "initial prestress"
+      ],
+      "source_ids": [
+        "M0008",
+        "M0047",
+        "S0444"
+      ],
+      "related": [
+        "el_t3d2",
+        "sec_truss"
+      ],
+      "tags": [
+        "pitfall",
+        "cable"
+      ]
+    },
+    {
+      "id": "pit_vehicle_load",
+      "type": "pitfall",
+      "name_en": "Static vehicle approximation",
+      "name_zh": "车辆荷载静力近似",
+      "desc_en": "Using a single static wheel load or midspan point load cannot capture vehicle-bridge resonance, road roughness, or axle-group effects. Use a moving-load or vehicle model when dynamics, fatigue, or ride safety are the objective.",
+      "desc_zh": "采用单一静轮载或跨中集中力无法捕获车桥共振、路面不平度或轴组效应。研究动力、疲劳或行车安全时应采用移动荷载或车辆模型。",
+      "abaqus": [
+        "*CLOAD",
+        "*AMPLITUDE",
+        "VDLOAD"
+      ],
+      "best_for": [
+        "vehicle-bridge interaction",
+        "railway"
+      ],
+      "avoid": "Do not use a static influence line to predict high-speed resonance.",
+      "checks": [
+        "axle spacing",
+        "speed",
+        "road roughness",
+        "vehicle mass",
+        "time step"
+      ],
+      "source_ids": [
+        "M0044",
+        "S0606",
+        "S0735"
+      ],
+      "related": [
+        "load_vehicle",
+        "load_moving"
+      ],
+      "tags": [
+        "pitfall",
+        "load"
+      ]
+    },
+    {
+      "id": "pit_thermal",
+      "type": "pitfall",
+      "name_en": "Thermal expansion reference",
+      "name_zh": "热膨胀参考温度",
+      "desc_en": "Thermal strain is measured relative to the expansion zero temperature. If initial temperature and `ZERO` are inconsistent, the model develops a spurious thermal prestress before any external load.",
+      "desc_zh": "热应变相对于膨胀零点温度计算。若初始温度与 `ZERO` 不一致，模型会在外载前产生虚假温度预应力。",
+      "abaqus": [
+        "*EXPANSION",
+        "*INITIAL CONDITIONS, TYPE=TEMPERATURE",
+        "*TEMPERATURE"
+      ],
+      "best_for": [
+        "thermal models"
+      ],
+      "avoid": "Do not apply a temperature change without defining the reference temperature and initial field.",
+      "checks": [
+        "ZERO",
+        "initial temperature",
+        "temperature step",
+        "thermal strain sign"
+      ],
+      "source_ids": [
+        "M0010",
+        "M0023"
+      ],
+      "related": [
+        "load_temperature",
+        "mat_thermal"
+      ],
+      "tags": [
+        "pitfall",
+        "thermal"
+      ]
+    },
+    {
+      "id": "pit_mesh_convergence",
+      "type": "pitfall",
+      "name_en": "Single-mesh confidence",
+      "name_zh": "单一网格结论",
+      "desc_en": "A single mesh can hide locking, hourglassing, stress concentration error, or localization. Run at least three mesh densities for the target response and report the sensitivity.",
+      "desc_zh": "单一网格可能掩盖锁定、沙漏、应力集中误差或局部化。至少对三种网格密度比较目标响应并报告敏感性。",
+      "abaqus": [
+        "*ELEMENT",
+        "*OUTPUT"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not present a contour from one unverified mesh as a converged result.",
+      "checks": [
+        "mesh densities",
+        "target response",
+        "relative change",
+        "local refinement"
+      ],
+      "source_ids": [
+        "M0047",
+        "M0003"
+      ],
+      "related": [
+        "mesh_convergence",
+        "wf_verify"
+      ],
+      "tags": [
+        "pitfall",
+        "mesh"
+      ]
+    },
+    {
+      "id": "pit_solver_version",
+      "type": "pitfall",
+      "name_en": "Solver-version syntax drift",
+      "name_zh": "求解器版本语法差异",
+      "desc_en": "Abaqus keywords and defaults change across releases. A deck that runs in one version may warn or fail in another; record the target release and verify version-dependent options such as CDP element deletion, connectors, and output variables.",
+      "desc_zh": "Abaqus 关键字与默认值随版本变化。某版本可运行的输入文件在另一版本可能警告或失败；需记录目标版本并核对 CDP 单元删除、连接器与输出变量等版本相关选项。",
+      "abaqus": [],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not claim a deck is valid for every Abaqus release without testing the target version.",
+      "checks": [
+        "target release",
+        "deprecated keywords",
+        "default changes",
+        "solver log"
+      ],
+      "source_ids": [
+        "M0001",
+        "M0047"
+      ],
+      "related": [
+        "wf_verify",
+        "out_odb"
+      ],
+      "tags": [
+        "pitfall",
+        "version"
+      ]
+    },
+    {
+      "id": "pit_unconnected",
+      "type": "pitfall",
+      "name_en": "Unconnected nodes or parts",
+      "name_zh": "节点或部件未连接",
+      "desc_en": "Orphan nodes, duplicate nodes at interfaces, or parts outside the assembly load path create free or rigid-body motion. Check node connectivity and component participation before solving.",
+      "desc_zh": "孤立节点、界面重复节点或不在传力路径上的部件会产生自由或刚体运动。求解前检查节点连通性与部件参与。",
+      "abaqus": [
+        "*NODE",
+        "*ELEMENT",
+        "*NSET"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not rely on a successful mesh preview to prove connectivity.",
+      "checks": [
+        "orphan nodes",
+        "duplicate nodes",
+        "component connectivity",
+        "rigid modes"
+      ],
+      "source_ids": [
+        "M0020",
+        "M0028",
+        "M0047"
+      ],
+      "related": [
+        "mesh_tie",
+        "pit_rigid_modes"
+      ],
+      "tags": [
+        "pitfall",
+        "mesh"
+      ]
+    },
+    {
+      "id": "pit_section_offset",
+      "type": "pitfall",
+      "name_en": "Section offset error",
+      "name_zh": "截面偏心错误",
+      "desc_en": "Shell and beam sections can be offset from the reference surface or node line. Wrong offsets shift the neutral axis and create unintended moments; document offsets and check the resulting section properties.",
+      "desc_zh": "壳与梁截面可相对参考面或节点线偏移。错误偏心会移动中性轴并产生非预期弯矩；需记录偏心并检查截面特性。",
+      "abaqus": [
+        "*SHELL SECTION",
+        "*BEAM SECTION"
+      ],
+      "best_for": [
+        "box girders",
+        "composite decks",
+        "grillage"
+      ],
+      "avoid": "Do not use an offset to compensate for a geometry error without documenting it.",
+      "checks": [
+        "offset type",
+        "reference surface",
+        "section properties",
+        "eccentricity"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0042"
+      ],
+      "related": [
+        "sec_shell",
+        "sec_beam_general"
+      ],
+      "tags": [
+        "pitfall",
+        "section"
+      ]
+    },
+    {
+      "id": "pit_amplitude",
+      "type": "pitfall",
+      "name_en": "Amplitude and time-step mismatch",
+      "name_zh": "幅值与时步不匹配",
+      "desc_en": "Load amplitudes are interpolated at solver increments. A coarse amplitude table or a time step much larger than the load variation can smear a moving or seismic load; define enough points and verify the integrated impulse.",
+      "desc_zh": "荷载幅值按求解增量插值。过粗的幅值表或远大于荷载变化的时步会抹平移动/地震荷载；需定义足够数据点并核对积分冲量。",
+      "abaqus": [
+        "*AMPLITUDE",
+        "*STEP"
+      ],
+      "best_for": [
+        "moving load",
+        "seismic",
+        "blast"
+      ],
+      "avoid": "Do not use a two-point amplitude to represent a complex earthquake record.",
+      "checks": [
+        "amplitude points",
+        "time step",
+        "impulse",
+        "load history"
+      ],
+      "source_ids": [
+        "M0044",
+        "M0030"
+      ],
+      "related": [
+        "load_moving",
+        "load_seismic"
+      ],
+      "tags": [
+        "pitfall",
+        "load"
+      ]
+    },
+    {
+      "id": "pit_contact_overlap",
+      "type": "pitfall",
+      "name_en": "Initial overclosure",
+      "name_zh": "初始过盈",
+      "desc_en": "Contact pairs with overlapping surfaces at the start can produce large initial forces or convergence failure. Set a small initial gap, use adjust only where appropriate, and inspect contact penetration.",
+      "desc_zh": "接触面初始重叠会产生很大初始力或不收敛。应设置小初始间隙，仅在合适处使用 adjust，并检查接触侵入。",
+      "abaqus": [
+        "*CONTACT PAIR",
+        "*CONTACT CONTROLS"
+      ],
+      "best_for": [
+        "contact models"
+      ],
+      "avoid": "Do not use contact adjust to close a large geometry error; fix the geometry.",
+      "checks": [
+        "initial gap",
+        "adjust",
+        "penetration",
+        "contact forces"
+      ],
+      "source_ids": [
+        "M0034",
+        "M0047"
+      ],
+      "related": [
+        "con_contact"
+      ],
+      "tags": [
+        "pitfall",
+        "contact"
+      ]
+    },
+    {
+      "id": "pit_shell_thickness",
+      "type": "pitfall",
+      "name_en": "Shell thickness vs geometry",
+      "name_zh": "壳厚与几何不一致",
+      "desc_en": "Shell thickness is a section property, not the distance between nodes. A shell model of a box girder must use the true wall thickness and represent the mid-surface geometry; otherwise mass and stiffness are wrong.",
+      "desc_zh": "壳厚度是截面属性，不是节点间距离。箱梁壳模型必须使用真实壁厚并表达中面几何，否则质量与刚度错误。",
+      "abaqus": [
+        "*SHELL SECTION"
+      ],
+      "best_for": [
+        "box girders",
+        "steel plates"
+      ],
+      "avoid": "Do not model a thick box girder with shell mid-surfaces and ignore the thickness offset at junctions.",
+      "checks": [
+        "thickness",
+        "mid-surface",
+        "mass",
+        "junction offset"
+      ],
+      "source_ids": [
+        "M0016",
+        "M0047",
+        "S1004"
+      ],
+      "related": [
+        "sec_shell",
+        "archetype_box_girder"
+      ],
+      "tags": [
+        "pitfall",
+        "shell"
+      ]
+    },
+    {
+      "id": "pit_load_path",
+      "type": "pitfall",
+      "name_en": "Broken load path",
+      "name_zh": "传力路径中断",
+      "desc_en": "A visually connected model may still have a broken load path if bearings, diaphragms, or pier caps are not connected to the deck. Trace the path from deck to ground and check reactions at each support.",
+      "desc_zh": "模型看起来连通，但支座、横隔板或墩帽未与主梁连接时传力路径仍会中断。应沿主梁至地面追踪路径并检查各支承反力。",
+      "abaqus": [
+        "*TIE",
+        "*COUPLING",
+        "*SPRING",
+        "*EQUATION"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not assume proximity means connection; explicit constraints or shared nodes are required.",
+      "checks": [
+        "bearing reactions",
+        "component connectivity",
+        "load path",
+        "reaction sum"
+      ],
+      "source_ids": [
+        "M0009",
+        "M0033",
+        "M0047"
+      ],
+      "related": [
+        "wf_assembly",
+        "con_pier_deck"
+      ],
+      "tags": [
+        "pitfall",
+        "assembly"
+      ]
+    },
+    {
+      "id": "pit_material_nonlinear",
+      "type": "pitfall",
+      "name_en": "Unstable material softening",
+      "name_zh": "材料软化不收敛",
+      "desc_en": "Concrete tension softening, damage, and perfect plasticity can cause convergence difficulties and mesh-dependent localization. Use viscosity, regularization, suitable increments, and mesh-size-consistent fracture energy.",
+      "desc_zh": "混凝土拉伸软化、损伤与理想塑性会引起收敛困难与网格相关局部化。应采用粘性、正则化、合适增量与网格尺寸一致的断裂能。",
+      "abaqus": [
+        "*CONCRETE DAMAGED PLASTICITY",
+        "*CONCRETE TENSION STIFFENING"
+      ],
+      "best_for": [
+        "CDP",
+        "damage models"
+      ],
+      "avoid": "Do not reduce the viscosity only to fit a contour; it changes the solution.",
+      "checks": [
+        "viscosity",
+        "fracture energy",
+        "mesh size",
+        "increment controls",
+        "convergence"
+      ],
+      "source_ids": [
+        "M0037",
+        "M0036",
+        "S0337"
+      ],
+      "related": [
+        "mat_cdp",
+        "mesh_convergence"
+      ],
+      "tags": [
+        "pitfall",
+        "material"
+      ]
+    },
+    {
+      "id": "pit_rebar_embed",
+      "type": "pitfall",
+      "name_en": "Embedded rebar coverage",
+      "name_zh": "嵌入钢筋覆盖不足",
+      "desc_en": "Embedded rebar must lie inside host elements with adequate mesh; bars outside the host, crossing element boundaries poorly, or using wrong host sets are ignored or misrepresented. Check embedment and end anchorage.",
+      "desc_zh": "嵌入钢筋必须位于宿主单元内部且网格足够；钢筋在宿主体外、跨越单元边界不当或宿主集错误会被忽略或错误表达。需检查嵌入与端部锚固。",
+      "abaqus": [
+        "*EMBEDDED REGION"
+      ],
+      "best_for": [
+        "RC models"
+      ],
+      "avoid": "Do not embed a whole reinforcement cage in a coarse host mesh and expect local bond or crack widths.",
+      "checks": [
+        "host set",
+        "embedded set",
+        "host mesh density",
+        "end anchorage"
+      ],
+      "source_ids": [
+        "M0026",
+        "M0047"
+      ],
+      "related": [
+        "con_embedded",
+        "sec_rebar_layer"
+      ],
+      "tags": [
+        "pitfall",
+        "reinforcement"
+      ]
+    },
+    {
+      "id": "pit_output_missing",
+      "type": "pitfall",
+      "name_en": "Missing output request",
+      "name_zh": "输出请求缺失",
+      "desc_en": "Abaqus writes only requested output. Missing `*OUTPUT` or wrong set means the needed displacement, reaction, damage, or energy variable is absent from the ODB; request it before running.",
+      "desc_zh": "Abaqus 只输出请求的变量。缺少 `*OUTPUT` 或集合错误会导致 ODB 中没有所需位移、支反力、损伤或能量变量；应在运行前请求。",
+      "abaqus": [
+        "*OUTPUT",
+        "*NODE OUTPUT",
+        "*ELEMENT OUTPUT"
+      ],
+      "best_for": [
+        "all models"
+      ],
+      "avoid": "Do not rerun a long job just because the output request was omitted; check the deck first.",
+      "checks": [
+        "output variables",
+        "sets",
+        "field/history",
+        "ODB"
+      ],
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "out_u",
+        "out_history"
+      ],
+      "tags": [
+        "pitfall",
+        "output"
+      ]
+    },
+    {
+      "id": "pit_nonlinear_geometry",
+      "type": "pitfall",
+      "name_en": "Missing NLGEOM",
+      "name_zh": "缺少几何非线性",
+      "desc_en": "Large-span cable-stayed and suspension bridges, cable sag, and large-deflection buckling require `NLGEOM=YES`. A linear analysis can give misleading stiffness and cable forces even if it converges.",
+      "desc_zh": "大跨斜拉桥、悬索桥、索垂度与大变形屈曲需 `NLGEOM=YES`。线性分析即使收敛也可能给出错误刚度与索力。",
+      "abaqus": [
+        "*STEP, NLGEOM=YES"
+      ],
+      "best_for": [
+        "long-span bridges",
+        "cables",
+        "buckling"
+      ],
+      "avoid": "Do not use linear geometry for a suspension bridge or a cable-stayed bridge final state.",
+      "checks": [
+        "NLGEOM",
+        "cable sag",
+        "large displacement",
+        "convergence"
+      ],
+      "source_ids": [
+        "M0012",
+        "M0047",
+        "S1066"
+      ],
+      "related": [
+        "an_static",
+        "archetype_suspension"
+      ],
+      "tags": [
+        "pitfall",
+        "analysis"
+      ]
+    },
+    {
+      "id": "pit_mass_scaling",
+      "type": "pitfall",
+      "name_en": "Excessive mass scaling",
+      "name_zh": "质量缩放过度",
+      "desc_en": "Explicit analyses often use mass scaling to increase the stable time step. Excessive scaling adds artificial inertia and changes the dynamic response; keep added mass small and check energy.",
+      "desc_zh": "显式分析常通过质量缩放提高稳定时步。过度缩放会增加人工惯性并改变动力响应；应控制附加质量并检查能量。",
+      "abaqus": [
+        "*DYNAMIC, EXPLICIT",
+        "*MASS SCALING"
+      ],
+      "best_for": [
+        "explicit dynamics"
+      ],
+      "avoid": "Do not mass-scale a blast or impact model until the wave speed is wrong.",
+      "checks": [
+        "added mass",
+        "stable time increment",
+        "kinetic energy",
+        "energy balance"
+      ],
+      "source_ids": [
+        "M0030",
+        "M0047"
+      ],
+      "related": [
+        "an_dynamic_explicit",
+        "out_energy"
+      ],
+      "tags": [
+        "pitfall",
+        "explicit"
+      ]
+    },
+    {
+      "id": "pit_spring_stiffness",
+      "type": "pitfall",
+      "name_en": "Uncalibrated spring stiffness",
+      "name_zh": "弹簧刚度未标定",
+      "desc_en": "Bearing and soil spring stiffness strongly controls reactions, periods, and pier moments. Use vendor data, code formulas, or test-calibrated values; document the source and units.",
+      "desc_zh": "支座与土弹簧刚度显著控制支反力、周期与墩弯矩。应采用厂家数据、规范公式或试验标定值，并记录来源与单位。",
+      "abaqus": [
+        "*SPRING"
+      ],
+      "best_for": [
+        "bearing models",
+        "soil models"
+      ],
+      "avoid": "Do not invent a round spring constant without a stiffness source.",
+      "checks": [
+        "stiffness source",
+        "units",
+        "bearing type",
+        "period sensitivity"
+      ],
+      "source_ids": [
+        "M0014",
+        "M0047",
+        "S1099",
+        "S0750"
+      ],
+      "related": [
+        "sec_spring",
+        "con_bearing_fixed"
+      ],
+      "tags": [
+        "pitfall",
+        "spring"
+      ]
+    },
+    {
+      "id": "pit_thermal_field",
+      "type": "pitfall",
+      "name_en": "Wrong thermal boundary",
+      "name_zh": "热边界错误",
+      "desc_en": "Bridge temperature fields depend on solar radiation, convection, radiation, and material thermal properties. A prescribed gradient is a design simplification, not a substitute for a heat-transfer model when the actual field is needed.",
+      "desc_zh": "桥梁温度场取决于太阳辐射、对流、辐射与材料热工参数。给定梯度是设计简化，需要真实温度场时不能替代热传导模型。",
+      "abaqus": [
+        "*HEAT TRANSFER",
+        "*FILM",
+        "*DFLUX"
+      ],
+      "best_for": [
+        "thermal models"
+      ],
+      "avoid": "Do not apply a code gradient and call it a measured temperature field.",
+      "checks": [
+        "boundary conditions",
+        "solar flux",
+        "film coefficient",
+        "thermal properties"
+      ],
+      "source_ids": [
+        "M0047",
+        "S0375",
+        "S0444"
+      ],
+      "related": [
+        "an_heat_transfer",
+        "load_thermal_gradient"
+      ],
+      "tags": [
+        "pitfall",
+        "thermal"
+      ]
+    }
+  ]
+}

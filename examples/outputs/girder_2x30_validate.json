@@ -1,0 +1,32 @@
+{
+  "file": "examples/outputs/girder_2x30.inp",
+  "errors": [],
+  "warnings": [],
+  "info": [],
+  "stats": {
+    "nodes": 130,
+    "elements": 168,
+    "element_types": {
+      "B31": 156,
+      "SPRINGA": 12
+    },
+    "materials": 1,
+    "sections": 4,
+    "springs": 1,
+    "equations": 16,
+    "steps": 3,
+    "node_sets": 2,
+    "element_sets": 5,
+    "fixed_nodes": 9,
+    "components": 1,
+    "element_sets_used": [
+      "BEARING_SPRINGS",
+      "DECK_LONG",
+      "DECK_TRANS",
+      "PIER_CAP",
+      "PIER_COL"
+    ]
+  },
+  "units": "SI (m, kg, s, N, Pa)",
+  "ok": true
+}

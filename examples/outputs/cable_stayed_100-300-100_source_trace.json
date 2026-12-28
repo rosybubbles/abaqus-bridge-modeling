@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-28T02:55:07Z",
+  "archetype": "cable_stayed",
+  "generator": "generate_cable_stayed",
+  "concept_ids": [
+    "archetype_cable_stayed",
+    "el_t3d2",
+    "sec_truss",
+    "el_b31",
+    "con_cable_prestress",
+    "con_bearing_fixed",
+    "an_static",
+    "an_frequency"
+  ],
+  "source_ids": [
+    "M0008",
+    "M0013",
+    "M0042",
+    "S0444",
+    "S0459",
+    "S0416"
+  ],
+  "rule_ids": [
+    "R001",
+    "R002",
+    "R003",
+    "R009",
+    "R014",
+    "R026",
+    "R027",
+    "R028",
+    "R038",
+    "R046",
+    "R058",
+    "R059",
+    "R063",
+    "R064",
+    "R065"
+  ],
+  "assumptions": [
+    "Three-span fan/semi-fan cable-stayed layout with two pylons; deck is a two-edge-girder grillage.",
+    "Stay cables are tension-only T3D2 elements with no initial prestress; gravity equilibrium tensions them.",
+    "Pylon legs are vertical and outside the deck; cross beams at bearing and top levels transfer cable and bearing forces.",
+    "A longitudinal fixed bearing is provided at the left abutment; all other bearings restrain transverse translation.",
+    "Service-state cable pretension and construction stages must be calibrated before design use."
+  ],
+  "unknowns": [
+    "cable initial pretension",
+    "actual pylon leg inclination",
+    "construction sequence"
+  ]
+}

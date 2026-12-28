@@ -1,0 +1,157 @@
+{
+  "method": "Open-access PDF download; pypdf text extraction; sentence-level filtering for modelling keywords; short excerpts only.",
+  "documents": [
+    {
+      "source_id": "S0444",
+      "title": "Analysis of Vertical Temperature Gradients and Their Effects on Hybrid Girder Cable-Stayed Bridges",
+      "year": 2023,
+      "doi": "10.3390/su15021053",
+      "url": "https://www.mdpi.com/2071-1050/15/2/1053/pdf?version=1673499739",
+      "topic": "cable_stayed",
+      "pages_read": 13,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0615",
+      "title": "Corrosion-Fatigue Analysis of High-Strength Steel Wire by Experiment and the Numerical Simulation",
+      "year": 2020,
+      "doi": "10.3390/met10060734",
+      "url": "https://www.mdpi.com/2075-4701/10/6/734/pdf?version=1622719461",
+      "topic": "fatigue",
+      "pages_read": 12,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0416",
+      "title": "Fatigue Life Evaluation of Orthotropic Steel Deck of Steel Bridges Using Experimental and Numerical Methods",
+      "year": 2023,
+      "doi": "10.3390/su15075945",
+      "url": "https://www.mdpi.com/2071-1050/15/7/5945/pdf?version=1680502908",
+      "topic": "segmental",
+      "pages_read": 24,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0683",
+      "title": "Ambient Vibration Testing of a Pedestrian Bridge Using Low-Cost Accelerometers for SHM Applications",
+      "year": 2019,
+      "doi": "10.3390/smartcities2010002",
+      "url": "https://www.mdpi.com/2624-6511/2/1/2/pdf?version=1546530597",
+      "topic": "modal",
+      "pages_read": 11,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0534",
+      "title": "Prestressed bridge deck responses to blast loads",
+      "year": 2021,
+      "doi": "10.1088/1757-899x/1067/1/012003",
+      "url": "https://iopscience.iop.org/article/10.1088/1757-899X/1067/1/012003/pdf",
+      "topic": "blast",
+      "pages_read": 19,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0462",
+      "title": "Shaking Table Test and Numerical Simulation Study on Tunnel-Soil-Bridge Pile Structure Interaction System",
+      "year": 2022,
+      "doi": "10.3390/su15010286",
+      "url": "https://www.mdpi.com/2071-1050/15/1/286/pdf?version=1671873068",
+      "topic": "foundation",
+      "pages_read": 22,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0503",
+      "title": "Cyclic Testing on Seismic Behavior of Segmental Assembled CFST Bridge Pier with External Replaceable Energy Dissipator",
+      "year": 2022,
+      "doi": "10.3390/met12071156",
+      "url": "https://www.mdpi.com/2075-4701/12/7/1156/pdf?version=1657174167",
+      "topic": "segmental",
+      "pages_read": 21,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0537",
+      "title": "Numerical investigation on the fatigue life of non‐cracked metallic plates repaired with bonded CFRP",
+      "year": 2021,
+      "doi": "10.1002/cepa.1405",
+      "url": "https://repositorio-aberto.up.pt/bitstream/10216/149425/2/562029.pdf",
+      "topic": "cfrp",
+      "pages_read": 10,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0638",
+      "title": "Research on the Damage Evolution Process of Steel Wire with Pre-Corroded Defects in Cable-Stayed Bridges",
+      "year": 2019,
+      "doi": "10.3390/app9153113",
+      "url": "https://www.mdpi.com/2076-3417/9/15/3113/pdf?version=1564644192",
+      "topic": "cable_stayed",
+      "pages_read": 21,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0280",
+      "title": "Ultimate Load-Bearing Capacity and Sustainable Performance of Pile Foundations of Yanji Suspension Bridge in Fault Zone Based on Refined Geological Model",
+      "year": 2024,
+      "doi": "10.3390/su16051858",
+      "url": "https://www.mdpi.com/2071-1050/16/5/1858/pdf?version=1708938522",
+      "topic": "suspension",
+      "pages_read": 18,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0375",
+      "title": "Simulation Study on Sunshine Temperature Field of a Concrete Box Girder of the Cable-Stayed Bridge",
+      "year": 2023,
+      "doi": "10.3390/su15097541",
+      "url": "https://www.mdpi.com/2071-1050/15/9/7541/pdf?version=1683277983",
+      "topic": "box_girder",
+      "pages_read": 28,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0446",
+      "title": "A Vehicle–Bridge Interaction Element: Implementation in ABAQUS and Verification",
+      "year": 2023,
+      "doi": "10.3390/app13158812",
+      "url": "https://www.mdpi.com/2076-3417/13/15/8812/pdf?version=1690775937",
+      "topic": "vehicle",
+      "pages_read": 18,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0643",
+      "title": "Parametric Study of Seismic Performance of Steel Bridges Pier Rehabilitated with Composite Connection",
+      "year": 2019,
+      "doi": "10.22065/jsce.2017.92128.1259",
+      "url": "https://www.jsce.ir/article_53144_57f2b3cf26b3d12b9ecd389b401a1300.pdf",
+      "topic": "steel",
+      "pages_read": 16,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0402",
+      "title": "Modeling and Testing of a Composite Steel–Concrete Joint for Hybrid Girder Bridges",
+      "year": 2023,
+      "doi": "10.3390/ma16083265",
+      "url": "https://www.mdpi.com/1996-1944/16/8/3265/pdf?version=1682062345",
+      "topic": "segmental",
+      "pages_read": 18,
+      "snippets": 8
+    },
+    {
+      "source_id": "S0335",
+      "title": "Experimental Study on Flexural Resistance of UHPC Wet Joint Precast Reinforced Concrete Bridge Deck Slabs with Variable Cross-Section",
+      "year": 2024,
+      "doi": "10.3390/app14073028",
+      "url": "https://www.mdpi.com/2076-3417/14/7/3028/pdf?version=1712197750",
+      "topic": "uhpc",
+      "pages_read": 15,
+      "snippets": 8
+    }
+  ],
+  "document_count": 15,
+  "snippet_count": 120
+}

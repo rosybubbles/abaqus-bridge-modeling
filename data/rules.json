@@ -1,0 +1,1436 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-28T02:54:16Z",
+  "count": 70,
+  "rules": [
+    {
+      "id": "R001",
+      "category": "units",
+      "severity": "critical",
+      "title_en": "Declare one unit system",
+      "title_zh": "声明唯一单位制",
+      "statement_en": "Write the unit system at the top of the model card and use it for geometry, E, density, gravity, loads, and section properties without exception.",
+      "statement_zh": "在模型卡顶部写明单位制，并统一用于几何、E、密度、重力、荷载与截面特性，不得例外。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "unit_manifest",
+      "source_ids": [
+        "M0001",
+        "M0007"
+      ],
+      "related": [
+        "wf_units"
+      ]
+    },
+    {
+      "id": "R002",
+      "category": "units",
+      "severity": "critical",
+      "title_en": "Check modulus and stress exponents",
+      "title_zh": "检查模量与应力量级",
+      "statement_en": "If geometry is in metres, E is in Pa; if geometry is in millimetres, E is in MPa. A factor-of-1000 mismatch is the most common silent bridge modelling error.",
+      "statement_zh": "几何用 m 时 E 用 Pa；几何用 mm 时 E 用 MPa。1000 倍量级错误是最常见的静默桥梁建模错误。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "modulus_scale",
+      "source_ids": [
+        "M0001",
+        "M0007"
+      ],
+      "related": [
+        "pit_units"
+      ]
+    },
+    {
+      "id": "R003",
+      "category": "units",
+      "severity": "critical",
+      "title_en": "Check density and gravity together",
+      "title_zh": "联合检查密度与重力",
+      "statement_en": "Density is mass per volume and gravity is acceleration. In mm-t-s use t/mm3 and 9810 mm/s2; in m-kg-s use kg/m3 and 9.81 m/s2.",
+      "statement_zh": "密度是单位体积质量，重力是加速度。mm-t-s 制用 t/mm3 与 9810 mm/s2；m-kg-s 制用 kg/m3 与 9.81 m/s2。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "mass_gravity_scale",
+      "source_ids": [
+        "M0031",
+        "M0032"
+      ],
+      "related": [
+        "pit_density"
+      ]
+    },
+    {
+      "id": "R004",
+      "category": "intake",
+      "severity": "critical",
+      "title_en": "Do not invent missing dimensions",
+      "title_zh": "不得臆造缺失尺寸",
+      "statement_en": "Every span, width, depth, thickness, material grade, and support condition must come from the drawing, text, or an explicitly labelled assumption. List unknowns separately.",
+      "statement_zh": "每个跨径、宽度、高度、厚度、材料等级与支承条件必须来自图纸、文字或显式标注的假定。未知量单独列出。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "assumption_trace",
+      "source_ids": [
+        "M0001"
+      ],
+      "related": [
+        "wf_intake"
+      ]
+    },
+    {
+      "id": "R005",
+      "category": "intake",
+      "severity": "high",
+      "title_en": "Name the analysis objective",
+      "title_zh": "明确分析目标",
+      "statement_en": "State whether the model is for global load path, service deflection, modal properties, stability, seismic response, local stress, fatigue, blast, or damage. The idealization must follow the objective.",
+      "statement_zh": "说明模型用于整体传力、服役挠度、模态、稳定、地震响应、局部应力、疲劳、爆炸还是损伤。理想化必须服从分析目标。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "objective_declared",
+      "source_ids": [
+        "M0047"
+      ],
+      "related": [
+        "wf_archetype"
+      ]
+    },
+    {
+      "id": "R006",
+      "category": "intake",
+      "severity": "high",
+      "title_en": "Record the bridge archetype",
+      "title_zh": "记录桥型原型",
+      "statement_en": "Name the archetype and the idealization level (spine, grillage, shell, solid, hybrid). Do not mix incompatible idealizations without a documented transition.",
+      "statement_zh": "写明桥型原型与理想化层级（脊梁、梁格、壳、实体、混合）。不得混用不兼容的理想化而不记录过渡。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "archetype_declared",
+      "source_ids": [
+        "M0047",
+        "M0045"
+      ],
+      "related": [
+        "wf_archetype"
+      ]
+    },
+    {
+      "id": "R007",
+      "category": "geometry",
+      "severity": "high",
+      "title_en": "Use one station table",
+      "title_zh": "使用统一桩号表",
+      "statement_en": "Generate deck, bearing, pier, and diaphragm coordinates from one station table; avoid independent rounding that misaligns bearing and pier nodes.",
+      "statement_zh": "由同一桩号表生成主梁、支座、桥墩与横隔板坐标；避免独立取整导致支座与墩节点错位。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "station_consistency",
+      "source_ids": [
+        "M0002"
+      ],
+      "related": [
+        "wf_geometry"
+      ]
+    },
+    {
+      "id": "R008",
+      "category": "geometry",
+      "severity": "high",
+      "title_en": "Set a right-handed global system",
+      "title_zh": "建立右手全局坐标系",
+      "statement_en": "Use X along the bridge, Y transverse, Z upward, and document the origin. Check that gravity and bearing directions use the same system.",
+      "statement_zh": "X 沿桥轴、Y 横向、Z 向上，并记录原点。检查重力与支座方向使用同一坐标系。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "axis_consistency",
+      "source_ids": [
+        "M0002"
+      ],
+      "related": [
+        "wf_geometry"
+      ]
+    },
+    {
+      "id": "R009",
+      "category": "idealization",
+      "severity": "critical",
+      "title_en": "Match element family to mechanism",
+      "title_zh": "按受力机理选择单元族",
+      "statement_en": "Use beams for slender global members, shells for plate-like box girders and decks, solids for local 3D details and soil, and trusses for axial-only cables and pin-jointed members.",
+      "statement_zh": "细长整体构件用梁，板壳型箱梁与桥面用壳，局部三维细节与土体用实体，仅受轴力的索与铰接杆件用桁架。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "element_family_check",
+      "source_ids": [
+        "M0047",
+        "M0045"
+      ],
+      "related": [
+        "wf_archetype"
+      ]
+    },
+    {
+      "id": "R010",
+      "category": "element",
+      "severity": "high",
+      "title_en": "Avoid C3D4 for bending",
+      "title_zh": "受弯问题避免 C3D4",
+      "statement_en": "C3D4 is overly stiff in bending. Use C3D8I, C3D20R, or a shell/beam idealization for bending-dominated bridge parts; reserve C3D4 for non-critical filler.",
+      "statement_zh": "C3D4 在弯曲下过刚。受弯主导的桥梁部件应采用 C3D8I、C3D20R 或壳/梁理想化；C3D4 仅用于非关键填充。",
+      "applies_to": [
+        "solid models"
+      ],
+      "check": "tet4_bending",
+      "source_ids": [
+        "M0028",
+        "M0047"
+      ],
+      "related": [
+        "el_c3d4"
+      ]
+    },
+    {
+      "id": "R011",
+      "category": "element",
+      "severity": "high",
+      "title_en": "Use at least 3-4 solid layers through bending depth",
+      "title_zh": "弯曲厚度方向至少 3~4 层实体单元",
+      "statement_en": "A single C3D8R layer through a concrete section cannot resolve curvature, cracking, or shear. Refine through the thickness and check convergence.",
+      "statement_zh": "混凝土截面仅一层 C3D8R 无法解析曲率、开裂或剪切。厚度方向应细化并检查收敛。",
+      "applies_to": [
+        "solid models"
+      ],
+      "check": "through_thickness",
+      "source_ids": [
+        "M0047",
+        "M0003",
+        "S1047"
+      ],
+      "related": [
+        "mesh_solid_thickness"
+      ]
+    },
+    {
+      "id": "R012",
+      "category": "element",
+      "severity": "high",
+      "title_en": "Check shell normals",
+      "title_zh": "检查壳法向",
+      "statement_en": "All shell elements on a continuous surface should have consistent normals before pressure, contact, or composite layup is defined.",
+      "statement_zh": "连续壳面在施加压力、接触或组合铺层前，所有壳单元法向应一致。",
+      "applies_to": [
+        "shell models"
+      ],
+      "check": "shell_normal",
+      "source_ids": [
+        "M0016",
+        "M0011"
+      ],
+      "related": [
+        "pit_shell_normal"
+      ]
+    },
+    {
+      "id": "R013",
+      "category": "element",
+      "severity": "high",
+      "title_en": "Use B31 orientation explicitly",
+      "title_zh": "显式定义 B31 方向",
+      "statement_en": "For every beam section, define the orientation line and verify that local 1/2 axes map depth and width correctly for horizontal and vertical members.",
+      "statement_zh": "每个梁截面均定义方向线，并核对水平与竖向构件的局部 1/2 轴与高度/宽度对应关系。",
+      "applies_to": [
+        "beam/grillage models"
+      ],
+      "check": "beam_orientation",
+      "source_ids": [
+        "M0042",
+        "M0047"
+      ],
+      "related": [
+        "pit_beam_orientation"
+      ]
+    },
+    {
+      "id": "R014",
+      "category": "section",
+      "severity": "critical",
+      "title_en": "Assign every element a section",
+      "title_zh": "每个单元必须分配截面",
+      "statement_en": "Verify that every element belongs to an element set with a section assignment and that no element is assigned two conflicting sections.",
+      "statement_zh": "核对每个单元均属于已分配截面的单元集，且没有单元被分配两个冲突截面。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "section_coverage",
+      "source_ids": [
+        "M0027",
+        "M0016"
+      ],
+      "related": [
+        "pit_section_assignment"
+      ]
+    },
+    {
+      "id": "R015",
+      "category": "section",
+      "severity": "high",
+      "title_en": "Derive equivalent sections from geometry",
+      "title_zh": "由真实几何推导等效截面",
+      "statement_en": "For grillage and spine models, record area, bending inertia, torsion constant, and mass derivation from the true cross-section. Do not use arbitrary section constants.",
+      "statement_zh": "梁格与脊梁模型应记录由真实截面推导的面积、抗弯惯性矩、扭转常数与质量。不得使用任意截面常数。",
+      "applies_to": [
+        "grillage",
+        "spine"
+      ],
+      "check": "section_derivation",
+      "source_ids": [
+        "M0042",
+        "M0043",
+        "S0781"
+      ],
+      "related": [
+        "sec_beam_general"
+      ]
+    },
+    {
+      "id": "R016",
+      "category": "section",
+      "severity": "high",
+      "title_en": "Keep true shell thickness",
+      "title_zh": "保持真实壳厚",
+      "statement_en": "Shell thickness is a section property, not node spacing. Use the real wall or slab thickness and separate sections for webs, flanges, and diaphragms.",
+      "statement_zh": "壳厚是截面属性，不是节点间距。使用真实壁板或桥面板厚度，腹板、翼缘与横隔板分别定义截面。",
+      "applies_to": [
+        "shell models"
+      ],
+      "check": "shell_thickness",
+      "source_ids": [
+        "M0016",
+        "S1004"
+      ],
+      "related": [
+        "pit_shell_thickness"
+      ]
+    },
+    {
+      "id": "R017",
+      "category": "section",
+      "severity": "high",
+      "title_en": "Use tension-only truss sections for cables",
+      "title_zh": "拉索采用只受拉桁架截面",
+      "statement_en": "Stay cables, hangers, and main cables must not carry compression. Use `*TRUSS SECTION, NO COMPRESSION` and check that cable forces remain positive in the service state.",
+      "statement_zh": "斜拉索、吊杆与主缆不得受压。采用 `*TRUSS SECTION, NO COMPRESSION` 并检查服役状态索力为正。",
+      "applies_to": [
+        "cable-stayed",
+        "suspension",
+        "tied arch"
+      ],
+      "check": "cable_tension",
+      "source_ids": [
+        "M0008",
+        "S0444"
+      ],
+      "related": [
+        "pit_cable_slack"
+      ]
+    },
+    {
+      "id": "R018",
+      "category": "section",
+      "severity": "medium",
+      "title_en": "Check section offsets",
+      "title_zh": "检查截面偏心",
+      "statement_en": "Document any shell or beam offset from the reference surface or node line; verify that it represents real eccentricity and not a geometry workaround.",
+      "statement_zh": "记录壳或梁相对参考面/节点线的偏移；核对它代表真实偏心而非几何修补。",
+      "applies_to": [
+        "shell",
+        "beam"
+      ],
+      "check": "section_offset",
+      "source_ids": [
+        "M0016",
+        "M0042"
+      ],
+      "related": [
+        "pit_section_offset"
+      ]
+    },
+    {
+      "id": "R019",
+      "category": "material",
+      "severity": "high",
+      "title_en": "Select material model by mechanism",
+      "title_zh": "按机理选择材料模型",
+      "statement_en": "Use elastic models for service-level global response, CDP for concrete cracking/crushing, Mohr-Coulomb or Drucker-Prager for soil/rock, plasticity for steel yielding, and hyperelastic/viscoelastic for elastomer bearings.",
+      "statement_zh": "服役期整体响应用弹性模型，混凝土开裂压碎用 CDP，土岩用 Mohr-Coulomb 或 Drucker-Prager，钢材屈服用塑性，橡胶支座用超弹性/粘弹性。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "material_model_check",
+      "source_ids": [
+        "M0022",
+        "M0037",
+        "M0047"
+      ],
+      "related": [
+        "wf_material"
+      ]
+    },
+    {
+      "id": "R020",
+      "category": "material",
+      "severity": "critical",
+      "title_en": "Check CDP stress units and strain definition",
+      "title_zh": "检查 CDP 应力单位与应变定义",
+      "statement_en": "CDP compression hardening and tension stiffening tables must use the model stress unit and dimensionless inelastic/cracking strain; damage variables must stay in [0,1].",
+      "statement_zh": "CDP 压缩硬化与拉伸软化表必须采用模型应力单位与无量纲非弹性/开裂应变；损伤变量必须在 [0,1] 内。",
+      "applies_to": [
+        "CDP models"
+      ],
+      "check": "cdp_table_units",
+      "source_ids": [
+        "M0037",
+        "M0038",
+        "M0036"
+      ],
+      "related": [
+        "pit_cdp_units"
+      ]
+    },
+    {
+      "id": "R021",
+      "category": "material",
+      "severity": "high",
+      "title_en": "Include density where mass matters",
+      "title_zh": "质量相关分析必须包含密度",
+      "statement_en": "Gravity, dynamics, and modal analysis require `*DENSITY` on every material contributing mass, including pavement, barriers, ballast, and equipment if modeled separately.",
+      "statement_zh": "重力、动力与模态分析要求每个贡献质量的材料定义 `*DENSITY`，包括单独建模的铺装、护栏、道砟与设备。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "density_coverage",
+      "source_ids": [
+        "M0032",
+        "M0047"
+      ],
+      "related": [
+        "pit_density"
+      ]
+    },
+    {
+      "id": "R022",
+      "category": "material",
+      "severity": "high",
+      "title_en": "Do not use engineering stress directly",
+      "title_zh": "不得直接使用工程应力",
+      "statement_en": "For `*PLASTIC`, convert engineering stress-strain to true stress and plastic strain; otherwise yield and ultimate capacity are misrepresented.",
+      "statement_zh": "`*PLASTIC` 需将工程应力-应变转换为真实应力与塑性应变；否则屈服与极限承载力会被错误表达。",
+      "applies_to": [
+        "steel plasticity"
+      ],
+      "check": "plastic_conversion",
+      "source_ids": [
+        "M0029",
+        "M0047"
+      ],
+      "related": [
+        "mat_steel_plastic"
+      ]
+    },
+    {
+      "id": "R023",
+      "category": "material",
+      "severity": "high",
+      "title_en": "Calibrate UHPC and FRP separately",
+      "title_zh": "分别标定 UHPC 与 FRP",
+      "statement_en": "UHPC tension bridging and FRP fiber direction/debonding must be calibrated from tests or accepted guidance; do not reuse ordinary concrete or isotropic steel parameters.",
+      "statement_zh": "UHPC 拉伸桥接与 FRP 纤维方向/脱粘需由试验或认可指南标定；不得复用普通混凝土或各向同性钢材参数。",
+      "applies_to": [
+        "UHPC",
+        "FRP"
+      ],
+      "check": "special_material_calibration",
+      "source_ids": [
+        "S0670",
+        "S0537",
+        "M0037"
+      ],
+      "related": [
+        "mat_uhpc",
+        "mat_frp"
+      ]
+    },
+    {
+      "id": "R024",
+      "category": "material",
+      "severity": "medium",
+      "title_en": "Match thermal expansion reference",
+      "title_zh": "匹配热膨胀参考温度",
+      "statement_en": "Set `*EXPANSION, ZERO` and the initial temperature consistently; otherwise a spurious thermal prestress appears before external loading.",
+      "statement_zh": "`*EXPANSION, ZERO` 与初始温度必须一致；否则外载前会出现虚假温度预应力。",
+      "applies_to": [
+        "thermal models"
+      ],
+      "check": "thermal_reference",
+      "source_ids": [
+        "M0010",
+        "M0023"
+      ],
+      "related": [
+        "pit_thermal"
+      ]
+    },
+    {
+      "id": "R025",
+      "category": "material",
+      "severity": "medium",
+      "title_en": "Use objective softening for concrete",
+      "title_zh": "混凝土软化需网格客观",
+      "statement_en": "Concrete tension softening and damage localize with mesh refinement; use fracture-energy-based softening, viscosity, or regularization and report mesh sensitivity.",
+      "statement_zh": "混凝土拉伸软化与损伤会随网格细化局部化；应采用基于断裂能的软化、粘性或有正则化，并报告网格敏感性。",
+      "applies_to": [
+        "CDP",
+        "damage models"
+      ],
+      "check": "softening_objectivity",
+      "source_ids": [
+        "M0037",
+        "M0036",
+        "S0337"
+      ],
+      "related": [
+        "pit_material_nonlinear"
+      ]
+    },
+    {
+      "id": "R026",
+      "category": "constraint",
+      "severity": "critical",
+      "title_en": "Provide a stable load path to ground",
+      "title_zh": "提供稳定传力路径至地面",
+      "statement_en": "Every bridge component must be connected to a support system that restrains the necessary rigid-body motions. Check reactions and rigid-body modes.",
+      "statement_zh": "每个桥梁部件必须连接到约束必要刚体运动的支承体系。检查支反力与刚体模态。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "support_stability",
+      "source_ids": [
+        "M0041",
+        "M0047"
+      ],
+      "related": [
+        "pit_missing_bc"
+      ]
+    },
+    {
+      "id": "R027",
+      "category": "constraint",
+      "severity": "critical",
+      "title_en": "Do not share deck and pier nodes at bearings",
+      "title_zh": "支座处不得共享主梁与桥墩节点",
+      "statement_en": "A bearing releases rotation and often longitudinal movement. Sharing deck and pier nodes creates a monolithic joint and suppresses the intended release.",
+      "statement_zh": "支座释放转动且常释放纵向位移。共享主梁与桥墩节点会形成整体节点并抑制预期释放。",
+      "applies_to": [
+        "bearing-supported bridges"
+      ],
+      "check": "bearing_node_sharing",
+      "source_ids": [
+        "M0047",
+        "S1004"
+      ],
+      "related": [
+        "con_pier_deck"
+      ]
+    },
+    {
+      "id": "R028",
+      "category": "constraint",
+      "severity": "critical",
+      "title_en": "Offset pier top by bearing height",
+      "title_zh": "墩顶按支座高度偏移",
+      "statement_en": "SPRINGA acts along the line between its nodes and cannot have zero length. Place the pier top below the deck by the physical bearing height.",
+      "statement_zh": "SPRINGA 沿节点连线作用且不能零长度。墩顶应低于主梁一个真实支座高度。",
+      "applies_to": [
+        "spring bearings"
+      ],
+      "check": "spring_length",
+      "source_ids": [
+        "M0014",
+        "M0028"
+      ],
+      "related": [
+        "pit_zero_length_spring"
+      ]
+    },
+    {
+      "id": "R029",
+      "category": "constraint",
+      "severity": "high",
+      "title_en": "Model bearing releases explicitly",
+      "title_zh": "显式模拟支座释放",
+      "statement_en": "Fixed bearings restrain vertical and lateral translations; expansion bearings allow longitudinal movement. Use springs/connectors plus equations or connectors, and leave rotations free unless moment fixity is real.",
+      "statement_zh": "固定支座约束竖向与横向平动；活动支座允许纵向位移。用弹簧/连接器加方程或连接器实现，除真实弯矩固定外释放转动。",
+      "applies_to": [
+        "bearing-supported bridges"
+      ],
+      "check": "bearing_release_check",
+      "source_ids": [
+        "M0014",
+        "M0025",
+        "M0047"
+      ],
+      "related": [
+        "con_bearing_fixed",
+        "con_bearing_expansion"
+      ]
+    },
+    {
+      "id": "R030",
+      "category": "constraint",
+      "severity": "high",
+      "title_en": "Do not overconstrain an interface",
+      "title_zh": "界面不得过约束",
+      "statement_en": "Use one primary connection mechanism per interface. Do not combine tie, coupling, equation, and shared nodes on the same DOFs unless the system is deliberately consistent and checked.",
+      "statement_zh": "每个界面只采用一种主要连接机制。除非有意且检查一致，不得在同一自由度上叠加 tie、coupling、equation 与共享节点。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "overconstraint_check",
+      "source_ids": [
+        "M0009",
+        "M0033",
+        "M0025"
+      ],
+      "related": [
+        "pit_overconstraint"
+      ]
+    },
+    {
+      "id": "R031",
+      "category": "constraint",
+      "severity": "high",
+      "title_en": "Choose tie master and slave correctly",
+      "title_zh": "正确选择绑定主从面",
+      "statement_en": "Use the stiffer or coarser surface as master; check surface normals, adjustment, and whether the tie should transmit the full interface or only part of it.",
+      "statement_zh": "以较刚或较粗面为主面；检查面法向、调整以及绑定应传递整个界面还是部分界面。",
+      "applies_to": [
+        "tie models"
+      ],
+      "check": "tie_master_slave",
+      "source_ids": [
+        "M0009",
+        "M0011"
+      ],
+      "related": [
+        "pit_tie_master"
+      ]
+    },
+    {
+      "id": "R032",
+      "category": "constraint",
+      "severity": "high",
+      "title_en": "Calibrate bearing stiffness",
+      "title_zh": "标定支座刚度",
+      "statement_en": "Vertical, lateral, and rotational bearing stiffness must come from vendor data, code formulas, or tests. Record the source and check sensitivity of reactions and periods.",
+      "statement_zh": "竖向、横向与转动支座刚度必须来自厂家数据、规范公式或试验。记录来源并检查支反力与周期敏感性。",
+      "applies_to": [
+        "bearing-supported bridges"
+      ],
+      "check": "bearing_stiffness_source",
+      "source_ids": [
+        "M0014",
+        "S1099",
+        "S0750"
+      ],
+      "related": [
+        "pit_spring_stiffness"
+      ]
+    },
+    {
+      "id": "R033",
+      "category": "constraint",
+      "severity": "high",
+      "title_en": "Use tension-only behavior for cables",
+      "title_zh": "拉索采用只受拉行为",
+      "statement_en": "Cable and hanger forces must remain positive; a cable in compression is physically invalid. Use `NO COMPRESSION` and check for slack under all load cases.",
+      "statement_zh": "索与吊杆力必须为正；索受压在物理上无效。采用 `NO COMPRESSION` 并检查所有工况下的松弛。",
+      "applies_to": [
+        "cable-stayed",
+        "suspension",
+        "tied arch"
+      ],
+      "check": "cable_slack",
+      "source_ids": [
+        "M0008",
+        "S0444"
+      ],
+      "related": [
+        "pit_cable_slack"
+      ]
+    },
+    {
+      "id": "R034",
+      "category": "constraint",
+      "severity": "high",
+      "title_en": "Keep prestress self-equilibrated",
+      "title_zh": "预应力应自平衡",
+      "statement_en": "Prestress must be introduced as an initial state or tendon/cable action that remains in the structure. Verify the force after equilibrium and account for losses.",
+      "statement_zh": "预应力应作为初始状态或留在结构中的索/筋作用引入。平衡后核对索力并考虑损失。",
+      "applies_to": [
+        "prestressed bridges",
+        "cable-stayed",
+        "suspension"
+      ],
+      "check": "prestress_equilibrium",
+      "source_ids": [
+        "M0023",
+        "M0010",
+        "S1004"
+      ],
+      "related": [
+        "pit_prestress"
+      ]
+    },
+    {
+      "id": "R035",
+      "category": "constraint",
+      "severity": "high",
+      "title_en": "Model soil springs from calibrated curves",
+      "title_zh": "土弹簧按标定曲线建模",
+      "statement_en": "Use p-y, t-z, and q-z curves or continuum soil with calibrated parameters; check pile head stiffness and ultimate capacity against site data or accepted methods.",
+      "statement_zh": "采用 p-y、t-z、q-z 曲线或标定参数的连续土体；按场地数据或认可方法检查桩顶刚度与极限承载力。",
+      "applies_to": [
+        "foundation models"
+      ],
+      "check": "soil_spring_calibration",
+      "source_ids": [
+        "M0014",
+        "S0832",
+        "S0462"
+      ],
+      "related": [
+        "con_soil_structure"
+      ]
+    },
+    {
+      "id": "R036",
+      "category": "constraint",
+      "severity": "medium",
+      "title_en": "Use symmetry only when valid",
+      "title_zh": "仅在有效时使用对称",
+      "statement_en": "Symmetry requires symmetric geometry, material, supports, and loading. Apply correct symmetry/antisymmetry boundary conditions on the cut plane and verify the extracted mode or response.",
+      "statement_zh": "对称要求几何、材料、支承与荷载均对称。在切割面施加正确对称/反对称边界，并核对提取的模态或响应。",
+      "applies_to": [
+        "symmetric models"
+      ],
+      "check": "symmetry_validity",
+      "source_ids": [
+        "M0041",
+        "M0047"
+      ],
+      "related": [
+        "con_symmetry"
+      ]
+    },
+    {
+      "id": "R037",
+      "category": "constraint",
+      "severity": "medium",
+      "title_en": "Define connector axes and components",
+      "title_zh": "定义连接器方向与分量",
+      "statement_en": "A connector without explicit local axes and component definitions can leave unintended free modes or constrain the wrong direction. Verify the connector force-displacement response.",
+      "statement_zh": "连接器未显式定义局部方向与分量会留下非预期自由模态或约束错误方向。核对连接器力-位移响应。",
+      "applies_to": [
+        "connector models"
+      ],
+      "check": "connector_components",
+      "source_ids": [
+        "M0035"
+      ],
+      "related": [
+        "con_connector"
+      ]
+    },
+    {
+      "id": "R038",
+      "category": "mesh",
+      "severity": "high",
+      "title_en": "Use at least three mesh densities",
+      "title_zh": "至少比较三种网格密度",
+      "statement_en": "Run a convergence study on the target response and report the relative change. A single mesh is not evidence of convergence.",
+      "statement_zh": "对目标响应进行至少三种网格密度的收敛研究并报告相对变化。单一网格不能证明收敛。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "mesh_convergence",
+      "source_ids": [
+        "M0047",
+        "M0003"
+      ],
+      "related": [
+        "mesh_convergence"
+      ]
+    },
+    {
+      "id": "R039",
+      "category": "mesh",
+      "severity": "high",
+      "title_en": "Resolve the web and slab",
+      "title_zh": "解析腹板与桥面板",
+      "statement_en": "Use at least four to six shell elements across a web depth and refine at bearings, diaphragms, and load points. Avoid a single row of shell elements across a deep web.",
+      "statement_zh": "腹板高度方向至少 4~6 个壳单元，支座、横隔板与荷载点加密。深腹板不得仅用一排壳单元。",
+      "applies_to": [
+        "shell models"
+      ],
+      "check": "shell_mesh_density",
+      "source_ids": [
+        "M0016",
+        "M0047",
+        "S1004"
+      ],
+      "related": [
+        "mesh_shell"
+      ]
+    },
+    {
+      "id": "R040",
+      "category": "mesh",
+      "severity": "high",
+      "title_en": "Control hourglassing",
+      "title_zh": "控制沙漏",
+      "statement_en": "Check hourglass energy in reduced-integration models. If hourglass energy is a significant fraction of internal energy, refine, change formulation, or adjust section controls.",
+      "statement_zh": "检查减缩积分模型的沙漏能。若沙漏能占内能显著比例，应细化、更换单元公式或调整截面控制。",
+      "applies_to": [
+        "C3D8R",
+        "S4R"
+      ],
+      "check": "hourglass_energy",
+      "source_ids": [
+        "M0047",
+        "M0003"
+      ],
+      "related": [
+        "mesh_hourglass"
+      ]
+    },
+    {
+      "id": "R041",
+      "category": "mesh",
+      "severity": "medium",
+      "title_en": "Avoid orphan nodes",
+      "title_zh": "避免孤立节点",
+      "statement_en": "Check that every node belongs to at least one element or is intentionally a reference/load node, and that no duplicate nodes exist at shared interfaces.",
+      "statement_zh": "检查每个节点至少属于一个单元或为有意设置的参考/荷载节点，且共享界面无重复节点。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "orphan_nodes",
+      "source_ids": [
+        "M0020",
+        "M0028"
+      ],
+      "related": [
+        "pit_unconnected"
+      ]
+    },
+    {
+      "id": "R042",
+      "category": "mesh",
+      "severity": "medium",
+      "title_en": "Use transitions deliberately",
+      "title_zh": "谨慎设置网格过渡",
+      "statement_en": "When fine and coarse meshes meet, use a transition mesh or tie with the correct master/slave choice; verify interface forces and avoid overconstraint.",
+      "statement_zh": "细粗网格相接时采用过渡网格或正确主从面的 tie；核对界面力并避免过约束。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "mesh_transition",
+      "source_ids": [
+        "M0009",
+        "M0047"
+      ],
+      "related": [
+        "mesh_tie"
+      ]
+    },
+    {
+      "id": "R043",
+      "category": "mesh",
+      "severity": "medium",
+      "title_en": "Check element quality",
+      "title_zh": "检查单元质量",
+      "statement_en": "Inspect aspect ratio, skew, Jacobian, and warping before running. Poor elements can cause convergence failure or inaccurate stress even if the deck is syntactically valid.",
+      "statement_zh": "运行前检查长宽比、畸变、雅可比与翘曲。差单元会导致不收敛或应力失真，即使输入文件语法正确。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "element_quality",
+      "source_ids": [
+        "M0002",
+        "M0047"
+      ],
+      "related": [
+        "mesh_hex"
+      ]
+    },
+    {
+      "id": "R044",
+      "category": "mesh",
+      "severity": "medium",
+      "title_en": "Mesh reinforcement host adequately",
+      "title_zh": "钢筋宿主网格足够",
+      "statement_en": "Embedded rebar and tendons must lie within host elements and the host mesh must resolve the embedment; check end anchorage and element coverage.",
+      "statement_zh": "嵌入钢筋与预应力筋必须位于宿主单元内，宿主网格需解析嵌入；检查端部锚固与单元覆盖。",
+      "applies_to": [
+        "RC models"
+      ],
+      "check": "embed_coverage",
+      "source_ids": [
+        "M0026",
+        "M0047"
+      ],
+      "related": [
+        "pit_rebar_embed"
+      ]
+    },
+    {
+      "id": "R045",
+      "category": "mesh",
+      "severity": "medium",
+      "title_en": "Use beam mesh nodes at supports and loads",
+      "title_zh": "梁网格在支承与荷载处设节点",
+      "statement_en": "Place beam nodes at bearings, supports, concentrated loads, and section changes; use enough elements per span to resolve the mode or moment gradient.",
+      "statement_zh": "在支座、支承、集中荷载与截面变化处设置梁节点；每跨足够单元以解析模态或弯矩梯度。",
+      "applies_to": [
+        "beam/grillage models"
+      ],
+      "check": "beam_mesh_nodes",
+      "source_ids": [
+        "M0042",
+        "M0047"
+      ],
+      "related": [
+        "mesh_beam"
+      ]
+    },
+    {
+      "id": "R046",
+      "category": "analysis",
+      "severity": "critical",
+      "title_en": "Use a stable step sequence",
+      "title_zh": "采用稳定分析步序列",
+      "statement_en": "Apply initial conditions, gravity equilibrium, prestress, service loads, and dynamic/nonlinear actions in the physically correct order; use separate steps for changed supports or loads.",
+      "statement_zh": "按物理正确顺序施加初始条件、重力平衡、预应力、服役荷载与动力/非线性作用；支承或荷载变化应分分析步。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "step_sequence",
+      "source_ids": [
+        "M0012",
+        "M0013"
+      ],
+      "related": [
+        "pit_step_order"
+      ]
+    },
+    {
+      "id": "R047",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Enable NLGEOM for large-displacement bridges",
+      "title_zh": "大位移桥梁启用 NLGEOM",
+      "statement_en": "Use `NLGEOM=YES` for long-span cable-stayed and suspension bridges, cable sag, and large-deflection buckling; linear geometry can give misleading stiffness and cable forces.",
+      "statement_zh": "大跨斜拉桥、悬索桥、索垂度与大变形屈曲使用 `NLGEOM=YES`；线性几何会给出错误刚度与索力。",
+      "applies_to": [
+        "long-span bridges",
+        "cables",
+        "buckling"
+      ],
+      "check": "nlgeom",
+      "source_ids": [
+        "M0012",
+        "M0047",
+        "S1066"
+      ],
+      "related": [
+        "pit_nonlinear_geometry"
+      ]
+    },
+    {
+      "id": "R048",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Check gravity direction and magnitude",
+      "title_zh": "检查重力方向与大小",
+      "statement_en": "Gravity must point downward with a magnitude consistent with the unit system; a sign or factor error scales or reverses all dead-load effects.",
+      "statement_zh": "重力必须向下且大小与单位制一致；符号或系数错误会缩放或反向所有恒载效应。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "gravity_check",
+      "source_ids": [
+        "M0031",
+        "M0047"
+      ],
+      "related": [
+        "pit_gravity"
+      ]
+    },
+    {
+      "id": "R049",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Do not apply uniform seismic acceleration",
+      "title_zh": "不得施加整体均匀地震加速度",
+      "statement_en": "Seismic excitation enters through supports as base acceleration, displacement, or force time history, or through a response-spectrum/modal procedure. Do not accelerate the whole model uniformly.",
+      "statement_zh": "地震激励通过支承以基底加速度、位移或力时程输入，或采用反应谱/模态方法。不得对整体模型施加均匀加速度。",
+      "applies_to": [
+        "seismic models"
+      ],
+      "check": "seismic_input",
+      "source_ids": [
+        "M0030",
+        "M0041",
+        "M0044"
+      ],
+      "related": [
+        "load_seismic"
+      ]
+    },
+    {
+      "id": "R050",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Check moving-load representation",
+      "title_zh": "检查移动荷载表示",
+      "statement_en": "For vehicle-bridge dynamics, use moving loads, a vehicle model, or a user element with speed, axle spacing, and time step. A static midspan load cannot predict resonance or ride safety.",
+      "statement_zh": "车桥动力应采用移动荷载、车辆模型或用户单元，并记录车速、轴距与时步。静力跨中荷载无法预测共振或行车安全。",
+      "applies_to": [
+        "vehicle-bridge",
+        "railway"
+      ],
+      "check": "moving_load_check",
+      "source_ids": [
+        "S0606",
+        "S0735",
+        "M0044"
+      ],
+      "related": [
+        "pit_vehicle_load"
+      ]
+    },
+    {
+      "id": "R051",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Match time step to loading",
+      "title_zh": "时步与荷载变化匹配",
+      "statement_en": "The time step must resolve the load variation and the highest mode of interest. Check impulse and energy; a coarse step can smear seismic, moving, or blast loads.",
+      "statement_zh": "时步需解析荷载变化与关注的高阶模态。检查冲量与能量；过粗时步会抹平地震、移动或爆炸荷载。",
+      "applies_to": [
+        "dynamic models"
+      ],
+      "check": "time_step_resolution",
+      "source_ids": [
+        "M0030",
+        "M0044"
+      ],
+      "related": [
+        "pit_amplitude"
+      ]
+    },
+    {
+      "id": "R052",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Use explicit dynamics only where appropriate",
+      "title_zh": "仅在适用时使用显式动力",
+      "statement_en": "Use `*DYNAMIC, EXPLICIT` for short-duration, contact-dominated, or highly nonlinear events such as blast, impact, and collapse; check stable time increment, mass scaling, and energy balance.",
+      "statement_zh": "`*DYNAMIC, EXPLICIT` 用于爆炸、冲击与倒塌等短时、接触主导或强非线性事件；检查稳定时步、质量缩放与能量平衡。",
+      "applies_to": [
+        "explicit models"
+      ],
+      "check": "explicit_energy",
+      "source_ids": [
+        "M0030",
+        "M0047"
+      ],
+      "related": [
+        "an_dynamic_explicit"
+      ]
+    },
+    {
+      "id": "R053",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Check modal supports and density",
+      "title_zh": "检查模态支承与密度",
+      "statement_en": "Modal analysis must use the real support releases and mass. Check that the first modes are physical, not local or rigid-body, and report mass participation.",
+      "statement_zh": "模态分析必须采用真实支承释放与质量。检查前几阶模态是否具有物理意义而非局部或刚体模态，并报告质量参与系数。",
+      "applies_to": [
+        "modal models"
+      ],
+      "check": "modal_sanity",
+      "source_ids": [
+        "M0024",
+        "M0041"
+      ],
+      "related": [
+        "pit_modal_bc"
+      ]
+    },
+    {
+      "id": "R054",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Interpret buckling eigenvalues as load factors",
+      "title_zh": "屈曲特征值应解释为荷载因子",
+      "statement_en": "Linear `*BUCKLE` eigenvalues are elastic load factors under a reference load; real capacity requires imperfections, nonlinearity, and material behavior.",
+      "statement_zh": "线性 `*BUCKLE` 特征值是参考荷载下的弹性荷载因子；真实承载力需考虑缺陷、非线性与材料行为。",
+      "applies_to": [
+        "stability models"
+      ],
+      "check": "buckle_interpretation",
+      "source_ids": [
+        "M0040",
+        "M0047"
+      ],
+      "related": [
+        "an_buckle"
+      ]
+    },
+    {
+      "id": "R055",
+      "category": "analysis",
+      "severity": "high",
+      "title_en": "Check energy balance in explicit dynamics",
+      "title_zh": "检查显式动力能量平衡",
+      "statement_en": "Kinetic, internal, plastic, and artificial energies should be consistent. Excessive artificial strain energy, hourglass energy, or mass scaling invalidates the result.",
+      "statement_zh": "动能、内能、塑性能与人工能应协调。过大的人工应变能、沙漏能或质量缩放会使结果无效。",
+      "applies_to": [
+        "explicit models"
+      ],
+      "check": "energy_balance",
+      "source_ids": [
+        "M0018",
+        "M0030",
+        "M0047"
+      ],
+      "related": [
+        "out_energy"
+      ]
+    },
+    {
+      "id": "R056",
+      "category": "analysis",
+      "severity": "medium",
+      "title_en": "Use heat-transfer boundary conditions deliberately",
+      "title_zh": "谨慎设置热边界",
+      "statement_en": "Bridge temperature fields depend on solar flux, convection, radiation, and thermal properties. A prescribed gradient is a design simplification, not a measured field.",
+      "statement_zh": "桥梁温度场取决于太阳辐射、对流、辐射与热工参数。给定梯度是设计简化，不是实测温度场。",
+      "applies_to": [
+        "thermal models"
+      ],
+      "check": "thermal_boundary",
+      "source_ids": [
+        "M0047",
+        "S0375"
+      ],
+      "related": [
+        "an_heat_transfer"
+      ]
+    },
+    {
+      "id": "R057",
+      "category": "analysis",
+      "severity": "medium",
+      "title_en": "Use construction stages when sequence matters",
+      "title_zh": "施工顺序重要时采用阶段分析",
+      "statement_en": "Model erection, deck casting, prestressing, pavement, and barrier installation in sequence with element birth/death and support changes; the final dead-load state depends on the sequence.",
+      "statement_zh": "按顺序模拟架梁、桥面浇筑、预应力、铺装与护栏安装，采用单元生死与支承变化；最终恒载状态取决于施工顺序。",
+      "applies_to": [
+        "precast",
+        "segmental",
+        "cable-stayed"
+      ],
+      "check": "construction_stages",
+      "source_ids": [
+        "M0012",
+        "M0047",
+        "S1004"
+      ],
+      "related": [
+        "load_construction"
+      ]
+    },
+    {
+      "id": "R058",
+      "category": "output",
+      "severity": "high",
+      "title_en": "Request output before running",
+      "title_zh": "运行前请求输出",
+      "statement_en": "Request the displacement, reaction, stress, damage, and energy variables needed for the objective, with correct node/element sets and section points.",
+      "statement_zh": "按分析目标请求位移、支反力、应力、损伤与能量变量，并使用正确的节点/单元集与截面点。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "output_request",
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "pit_output_missing"
+      ]
+    },
+    {
+      "id": "R059",
+      "category": "output",
+      "severity": "high",
+      "title_en": "Close the equilibrium check",
+      "title_zh": "闭合平衡检查",
+      "statement_en": "Sum support reactions and compare with applied loads and moments. A mismatch indicates missing constraints, disconnected parts, wrong load direction, or units.",
+      "statement_zh": "对支承反力求和并与施加荷载和力矩比较。不一致说明约束缺失、部件未连接、荷载方向错误或单位错误。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "reaction_equilibrium",
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "out_rf"
+      ]
+    },
+    {
+      "id": "R060",
+      "category": "output",
+      "severity": "high",
+      "title_en": "Distinguish stress points and averaging",
+      "title_zh": "区分应力点与平均",
+      "statement_en": "Report shell section points, integration points, and averaging rules with stress results; do not compare an unaveraged integration-point value directly with a code allowable.",
+      "statement_zh": "应力结果需报告壳截面点、积分点与平均规则；不得将未平均的积分点值直接与规范限值比较。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "stress_postprocessing",
+      "source_ids": [
+        "M0018",
+        "M0047"
+      ],
+      "related": [
+        "out_s"
+      ]
+    },
+    {
+      "id": "R061",
+      "category": "output",
+      "severity": "high",
+      "title_en": "Do not equate damage with crack width",
+      "title_zh": "不得将损伤变量等同于裂缝宽度",
+      "statement_en": "SDEG, DAMAGET, and DAMAGEC are damage variables, not crack widths. Relate them to crack width or code performance only through calibrated models or tests.",
+      "statement_zh": "SDEG、DAMAGET 与 DAMAGEC 是损伤变量，不是裂缝宽度。只有通过标定模型或试验才能与裂缝宽度或规范性能指标关联。",
+      "applies_to": [
+        "CDP models"
+      ],
+      "check": "damage_interpretation",
+      "source_ids": [
+        "M0037",
+        "M0018"
+      ],
+      "related": [
+        "out_sdeg"
+      ]
+    },
+    {
+      "id": "R062",
+      "category": "output",
+      "severity": "high",
+      "title_en": "Record ODB extraction metadata",
+      "title_zh": "记录 ODB 提取元数据",
+      "statement_en": "For every extracted result, record ODB path, Abaqus version, step, frame, set, section point, and averaging rule so the number can be reproduced.",
+      "statement_zh": "每个提取结果均记录 ODB 路径、Abaqus 版本、分析步、帧、集合、截面点与平均规则，以便复现。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "odb_traceability",
+      "source_ids": [
+        "M0006",
+        "M0047"
+      ],
+      "related": [
+        "out_odb"
+      ]
+    },
+    {
+      "id": "R063",
+      "category": "output",
+      "severity": "high",
+      "title_en": "Run the linter before delivery",
+      "title_zh": "交付前运行检查器",
+      "statement_en": "Run `scripts/validate_inp.py` on every generated deck and resolve all errors; disclose warnings that remain.",
+      "statement_zh": "每个生成的输入文件均运行 `scripts/validate_inp.py`，解决所有错误；剩余警告必须披露。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "lint_clean",
+      "source_ids": [
+        "M0007",
+        "M0047"
+      ],
+      "related": [
+        "wf_verify"
+      ]
+    },
+    {
+      "id": "R064",
+      "category": "output",
+      "severity": "high",
+      "title_en": "Run the realism audit",
+      "title_zh": "运行真实性审计",
+      "statement_en": "Run `scripts/audit_realism.py` with the model spec and inspect unit consistency, mass, support stability, bearing releases, load path, and section assignments.",
+      "statement_zh": "使用模型任务书运行 `scripts/audit_realism.py`，检查单位一致性、质量、支承稳定、支座释放、传力路径与截面分配。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "realism_audit",
+      "source_ids": [
+        "M0047",
+        "M0003"
+      ],
+      "related": [
+        "wf_verify"
+      ]
+    },
+    {
+      "id": "R065",
+      "category": "output",
+      "severity": "critical",
+      "title_en": "Disclose unverified items",
+      "title_zh": "披露未验证事项",
+      "statement_en": "State that the generated deck has not been run in Abaqus unless the user or CI actually ran it; list items requiring solver verification, especially nonlinear convergence, contact, and version-dependent options.",
+      "statement_zh": "除非用户或 CI 实际运行，必须声明生成的输入文件尚未在 Abaqus 中计算；列出需求解器验证的事项，尤其是非线性收敛、接触与版本相关选项。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "verification_disclosure",
+      "source_ids": [
+        "M0001",
+        "M0047"
+      ],
+      "related": [
+        "wf_document"
+      ]
+    },
+    {
+      "id": "R066",
+      "category": "output",
+      "severity": "medium",
+      "title_en": "Cite source IDs in the model card",
+      "title_zh": "模型卡引用来源编号",
+      "statement_en": "Every modelling choice that is not a direct transcription of the drawing should cite a concept or source ID; do not fabricate citations.",
+      "statement_zh": "凡非直接抄录图纸的建模选择，均应引用概念或来源编号；不得伪造引用。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "citation_trace",
+      "source_ids": [
+        "M0001",
+        "M0047"
+      ],
+      "related": [
+        "wf_document"
+      ]
+    },
+    {
+      "id": "R067",
+      "category": "output",
+      "severity": "medium",
+      "title_en": "State idealization limits",
+      "title_zh": "说明理想化局限",
+      "statement_en": "A grillage cannot report local slab stress; an elastic model cannot report cracking; a beam model cannot report local buckling. State what the model cannot answer.",
+      "statement_zh": "梁格不能报告局部桥面板应力；弹性模型不能报告开裂；梁模型不能报告局部屈曲。必须说明模型不能回答的问题。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "limitation_statement",
+      "source_ids": [
+        "M0047"
+      ],
+      "related": [
+        "wf_archetype"
+      ]
+    },
+    {
+      "id": "R068",
+      "category": "output",
+      "severity": "medium",
+      "title_en": "Document unit conversion",
+      "title_zh": "记录单位换算",
+      "statement_en": "If the drawing is in mm and the model is in m, record the conversion factors and check one known dimension, one load, and one stiffness.",
+      "statement_zh": "若图纸用 mm 而模型用 m，记录换算系数并抽查一个已知尺寸、一个荷载与一个刚度。",
+      "applies_to": [
+        "all"
+      ],
+      "check": "unit_conversion",
+      "source_ids": [
+        "M0001",
+        "M0007"
+      ],
+      "related": [
+        "wf_units"
+      ]
+    },
+    {
+      "id": "R069",
+      "category": "geometry",
+      "severity": "medium",
+      "title_en": "Check symmetry before using half model",
+      "title_zh": "半模型前检查对称",
+      "statement_en": "Do not use a half model for skewed geometry, unsymmetric live load, differential settlement, or non-symmetric boundary conditions without the correct generalised symmetry conditions.",
+      "statement_zh": "斜交几何、非对称活载、差异沉降或非对称边界条件下，不得在未设置正确广义对称条件时使用半模型。",
+      "applies_to": [
+        "half models"
+      ],
+      "check": "half_model_validity",
+      "source_ids": [
+        "M0041",
+        "M0047"
+      ],
+      "related": [
+        "con_symmetry"
+      ]
+    },
+    {
+      "id": "R070",
+      "category": "analysis",
+      "severity": "medium",
+      "title_en": "Check spring and connector stiffness units",
+      "title_zh": "检查弹簧与连接器刚度单位",
+      "statement_en": "Spring stiffness, connector elasticity, and damping must use the model's force/length and force*time/length units; a stiffness in N/mm in an m-N model is off by 1000.",
+      "statement_zh": "弹簧刚度、连接器弹性与阻尼必须采用模型力/长度与力*时间/长度单位；m-N 模型中输入 N/mm 刚度会相差 1000 倍。",
+      "applies_to": [
+        "spring/connector models"
+      ],
+      "check": "spring_units",
+      "source_ids": [
+        "M0014",
+        "M0035"
+      ],
+      "related": [
+        "sec_spring"
+      ]
+    }
+  ]
+}

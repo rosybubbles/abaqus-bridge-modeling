@@ -1,0 +1,35 @@
+{
+  "file": "examples/outputs/suspension_200-800-200.inp",
+  "errors": [],
+  "warnings": [],
+  "info": [],
+  "stats": {
+    "nodes": 172,
+    "elements": 279,
+    "element_types": {
+      "B31": 133,
+      "T3D2": 138,
+      "SPRINGA": 8
+    },
+    "materials": 2,
+    "sections": 6,
+    "springs": 1,
+    "equations": 10,
+    "steps": 3,
+    "node_sets": 2,
+    "element_sets": 7,
+    "fixed_nodes": 12,
+    "components": 1,
+    "element_sets_used": [
+      "BEARING_SPRINGS",
+      "DECK_LONG",
+      "DECK_TRANS",
+      "HANGERS",
+      "MAIN_CABLES",
+      "TOWER",
+      "TOWER_CROSS"
+    ]
+  },
+  "units": "SI (m, kg, s, N, Pa)",
+  "ok": true
+}

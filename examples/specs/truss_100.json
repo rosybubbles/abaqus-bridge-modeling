@@ -1,0 +1,30 @@
+{
+  "project": {
+    "name": "100 m through truss bridge",
+    "description": "Single-span 3D truss, 100 m, 10 m depth, 10 m panels, 12 m deck."
+  },
+  "bridge": {
+    "type": "truss",
+    "spans_m": [100],
+    "deck_width_m": 12.0,
+    "truss_depth_m": 10.0,
+    "panel_length_m": 10.0,
+    "truss_member_area_m2": 0.03,
+    "brace_area_m2": 0.01,
+    "deck_edge_width_m": 0.8,
+    "deck_depth_m": 0.8,
+    "transverse_beam_width_m": 0.35,
+    "transverse_beam_depth_m": 0.8,
+    "material_type": "steel",
+    "material_name": "Q345",
+    "E_Pa": 210000000000.0,
+    "nu": 0.3,
+    "density_kg_m3": 7850.0,
+    "alpha_per_K": 1.2e-05,
+    "zero_temperature_K": 20.0,
+    "deck_E_Pa": 34500000000.0,
+    "deck_density_kg_m3": 2500.0,
+    "live_load_total_N": 300000.0
+  },
+  "analysis": {"types": ["static", "modal"], "modal_modes": 8}
+}

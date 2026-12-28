@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-28T02:55:07Z",
+  "archetype": "box_girder_shell",
+  "generator": "generate_box_girder",
+  "concept_ids": [
+    "archetype_box_girder",
+    "el_s4r",
+    "sec_shell",
+    "con_diaphragm",
+    "con_bearing_fixed",
+    "con_bearing_expansion",
+    "mat_cdp",
+    "an_static"
+  ],
+  "source_ids": [
+    "M0016",
+    "M0037",
+    "M0047",
+    "S1004",
+    "S0690",
+    "S0996"
+  ],
+  "rule_ids": [
+    "R001",
+    "R002",
+    "R003",
+    "R009",
+    "R014",
+    "R026",
+    "R027",
+    "R028",
+    "R038",
+    "R046",
+    "R058",
+    "R059",
+    "R063",
+    "R064",
+    "R065"
+  ],
+  "assumptions": [
+    "Box girder is a single-cell shell model with true top/bottom/web thicknesses.",
+    "Cantilevers are separate shell strips; diaphragms are single shell plates at supports.",
+    "Bearings are vertical springs at the web lines; longitudinal fixed bearing is at the left abutment.",
+    "Live load is a nodal patch on top-slab nodes at midspan; use a load patch or solid submodel for local deck stress."
+  ],
+  "unknowns": []
+}

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this package in research or a report, please cite it as below."
+title: "ABAQUS Bridge Atlas: a provenance-grounded bridge modelling skill and bilingual 3D knowledge graph"
+abstract: "A metadata-only corpus of 1,265 ABAQUS bridge modelling sources, 168 bilingual concepts, 70 rules, 11 bridge archetypes, seven parametric input-deck generators, a static linter and physical-realism auditor, and an interactive 3D knowledge graph."
+type: software
+version: 1.0.0
+date-released: 2026-12-28
+license: MIT
+authors:
+  - family-names: "Zhang"
+keywords:
+  - ABAQUS
+  - bridge engineering
+  - finite element modelling
+  - knowledge graph
+  - concrete damaged plasticity
+  - cable-stayed bridge
+  - suspension bridge
+  - box girder
+  - seismic
+  - vehicle-bridge interaction

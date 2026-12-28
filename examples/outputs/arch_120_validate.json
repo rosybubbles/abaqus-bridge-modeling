@@ -1,0 +1,33 @@
+{
+  "file": "examples/outputs/arch_120.inp",
+  "errors": [],
+  "warnings": [],
+  "info": [],
+  "stats": {
+    "nodes": 72,
+    "elements": 120,
+    "element_types": {
+      "B31": 116,
+      "SPRINGA": 4
+    },
+    "materials": 1,
+    "sections": 5,
+    "springs": 1,
+    "equations": 6,
+    "steps": 3,
+    "node_sets": 2,
+    "element_sets": 6,
+    "fixed_nodes": 8,
+    "components": 1,
+    "element_sets_used": [
+      "ARCH_BRACE",
+      "ARCH_RIB",
+      "BEARING_SPRINGS",
+      "DECK_LONG",
+      "DECK_TRANS",
+      "SPANDREL_COLUMN"
+    ]
+  },
+  "units": "SI (m, kg, s, N, Pa)",
+  "ok": true
+}

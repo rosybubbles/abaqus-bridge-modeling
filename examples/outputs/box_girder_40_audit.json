@@ -1,0 +1,57 @@
+{
+  "file": "examples/outputs/box_girder_40.inp",
+  "spec": "examples/outputs/box_girder_40_spec_used.json",
+  "status": "pass",
+  "errors": [],
+  "warnings": [],
+  "info": [
+    {
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (3e+05 N)"
+    },
+    {
+      "code": "A_SHELL_NORMAL",
+      "message": "Top and bottom shell normals have the expected opposite orientation"
+    }
+  ],
+  "metrics": {
+    "total_mass_kg": 617500.0,
+    "total_weight_N": 6057675.0,
+    "applied_cload_sum_N": -300000.0,
+    "span_depth_ratio": 16.0,
+    "validator_errors": 0,
+    "validator_warnings": 0,
+    "fixed_nodes": 4,
+    "spring_elements": 4
+  },
+  "checks": [
+    {
+      "level": "info",
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "level": "info",
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "level": "info",
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (3e+05 N)"
+    },
+    {
+      "level": "info",
+      "code": "A_SHELL_NORMAL",
+      "message": "Top and bottom shell normals have the expected opposite orientation"
+    }
+  ]
+}

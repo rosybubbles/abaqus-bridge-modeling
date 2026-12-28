@@ -1,0 +1,57 @@
+{
+  "file": "examples/outputs/suspension_200-800-200.inp",
+  "spec": "examples/outputs/suspension_200-800-200_spec_used.json",
+  "status": "pass",
+  "errors": [],
+  "warnings": [],
+  "info": [
+    {
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (5e+05 N)"
+    },
+    {
+      "code": "A_SUSPENSION",
+      "message": "Main cables and hangers are tension-only; NLGEOM should be enabled in the static step"
+    }
+  ],
+  "metrics": {
+    "total_mass_kg": 27820592.29075125,
+    "total_weight_N": 272920010.37226975,
+    "applied_cload_sum_N": -500000.0,
+    "tower_height_main_span_ratio": 0.125,
+    "validator_errors": 0,
+    "validator_warnings": 0,
+    "fixed_nodes": 12,
+    "spring_elements": 8
+  },
+  "checks": [
+    {
+      "level": "info",
+      "code": "A_GRAVITY_COVER",
+      "message": "All section-assigned elements are included in gravity loading"
+    },
+    {
+      "level": "info",
+      "code": "A_GRAVITY_DIR",
+      "message": "Gravity direction is downward (negative Z)"
+    },
+    {
+      "level": "info",
+      "code": "A_LIVE_SUM",
+      "message": "Applied live load matches spec (5e+05 N)"
+    },
+    {
+      "level": "info",
+      "code": "A_SUSPENSION",
+      "message": "Main cables and hangers are tension-only; NLGEOM should be enabled in the static step"
+    }
+  ]
+}

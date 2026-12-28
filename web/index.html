@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ABAQUS Bridge Atlas — 3D Knowledge Graph</title>
+  <meta name="description" content="Interactive bilingual 3D knowledge graph of ABAQUS bridge modelling: 1,265 sources, 168 concepts, 70 rules and 11 bridge archetypes." />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <canvas id="graph" aria-label="3D knowledge graph"></canvas>
+    <div class="vignette"></div>
+    <div id="labels" class="labels" aria-hidden="true"></div>
+    <div id="tooltip" class="tooltip" role="status" aria-live="polite"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="ABAQUS Bridge Atlas home">
+        <svg class="brand-mark" viewBox="0 0 64 40" aria-hidden="true">
+          <path d="M4 32h56M8 32C8 18 18 8 32 8s24 10 24 24M16 32V19M48 32V19M16 19l16-7 16 7M16 19l16 7 16-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="32" cy="8" r="2.2" fill="currentColor"/>
+        </svg>
+        <span class="brand-text">
+          <strong>ABAQUS Bridge Atlas</strong>
+          <small data-i18n="brandSub">Modelling knowledge graph</small>
+        </span>
+      </a>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search sources, concepts, rules…" aria-label="Search knowledge graph" />
+        <kbd>/</kbd>
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+
+      <div class="top-actions">
+        <button id="toggleIntro" class="icon-btn mobile-only" data-i18n-title="info" title="Info" aria-label="Toggle info panel">i</button>
+        <button id="langToggle" class="lang-btn" aria-label="Switch language">
+          <span class="lang-active" id="langEn">EN</span><span class="lang-sep">/</span><span id="langZh">中文</span>
+        </button>
+        <a class="ghost-btn" href="https://github.com/" target="_blank" rel="noopener" id="repoLink" data-i18n="github">GitHub</a>
+      </div>
+    </header>
+
+    <aside id="introPanel" class="intro-panel glass">
+      <div class="eyebrow"><span class="pulse-dot"></span><span data-i18n="eyebrow">Knowledge atlas · v1.0</span></div>
+      <h1 data-i18n="heroTitle">Build bridges the way they behave.</h1>
+      <p class="lede" data-i18n="heroLede">A provenance-grounded map of ABAQUS bridge modelling: real sources, element choices, sections, materials, bearings, mesh, loads and verification rules.</p>
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat"><strong id="statSources">1,265</strong><span data-i18n="statSources">Sources</span></div>
+        <div class="stat"><strong id="statZh">131</strong><span data-i18n="statZh">Chinese</span></div>
+        <div class="stat"><strong id="statConcepts">168</strong><span data-i18n="statConcepts">Concepts</span></div>
+        <div class="stat"><strong id="statRules">70</strong><span data-i18n="statRules">Rules</span></div>
+        <div class="stat"><strong id="statArchetypes">11</strong><span data-i18n="statArchetypes">Archetypes</span></div>
+        <div class="stat"><strong id="statEdges">7,599</strong><span data-i18n="statEdges">Links</span></div>
+      </div>
+
+      <div class="filter-block">
+        <div class="block-head">
+          <span data-i18n="filters">Layers</span>
+          <button id="toggleAll" class="text-btn" data-i18n="toggleAll">All on</button>
+        </div>
+        <div id="typeFilters" class="chips"></div>
+        <div id="sourceFilters" class="chips subchips"></div>
+      </div>
+
+      <div class="legend-block">
+        <div class="block-head"><span data-i18n="legend">Concept colours</span></div>
+        <div id="legend" class="legend"></div>
+      </div>
+
+      <div class="intro-foot">
+        <span data-i18n="footNote">Metadata-only corpus. Every node links back to its source.</span>
+        <div class="foot-links">
+          <a href="data/graph.json" target="_blank" data-i18n="downloadGraph">Graph JSON</a>
+          <a href="../docs/USER_GUIDE.md" target="_blank" data-i18n="userGuide">User guide</a>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="inspector glass" id="inspector">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="inspector" data-i18n="tabInspector" role="tab">Inspector</button>
+        <button class="tab" data-tab="library" data-i18n="tabLibrary" role="tab">Library</button>
+        <button class="tab" data-tab="about" data-i18n="tabAbout" role="tab">About</button>
+      </div>
+
+      <div id="tabInspector" class="tab-panel active">
+        <div id="inspectorEmpty" class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="16" r="3" fill="currentColor"/><circle cx="50" cy="14" r="3" fill="currentColor"/><circle cx="48" cy="50" r="3" fill="currentColor"/><circle cx="16" cy="48" r="3" fill="currentColor"/><path d="M18 18l10 10M46 16L38 28M45 47l-9-9M20 45l8-8" stroke="currentColor" stroke-width="1.5" opacity=".7"/></svg>
+          </div>
+          <h2 data-i18n="emptyTitle">Select a node to inspect</h2>
+          <p data-i18n="emptyBody">Click any glowing node in the graph, or search for a bridge type, element, material, bearing, analysis procedure or source.</p>
+          <div class="quick-start">
+            <button class="quick-chip" data-select="archetype_cable_stayed"><span class="dot" style="background:#ffd166"></span><span data-i18n="quickCable">Cable-stayed</span></button>
+            <button class="quick-chip" data-select="archetype_box_girder"><span class="dot" style="background:#ffd166"></span><span data-i18n="quickBox">Box girder</span></button>
+            <button class="quick-chip" data-select="mat_cdp"><span class="dot" style="background:#f7b267"></span><span data-i18n="quickCDP">Concrete damage</span></button>
+            <button class="quick-chip" data-select="con_bearing_fixed"><span class="dot" style="background:#c77dff"></span><span data-i18n="quickBearing">Bearings</span></button>
+          </div>
+        </div>
+        <div id="inspectorContent" class="inspector-content" hidden></div>
+      </div>
+
+      <div id="tabLibrary" class="tab-panel">
+        <div class="library-head">
+          <div class="library-title"><strong data-i18n="libraryTitle">Source library</strong><span id="libraryCount" class="muted"></span></div>
+          <div class="library-controls">
+            <input id="librarySearch" type="search" data-i18n-placeholder="librarySearch" placeholder="Filter by title, author, venue, year…" aria-label="Filter source library" />
+            <select id="libraryLang" aria-label="Language filter">
+              <option value="all" data-i18n="allLanguages">All languages</option>
+              <option value="en">English</option>
+              <option value="zh">中文</option>
+              <option value="other" data-i18n="otherLanguages">Other</option>
+            </select>
+            <select id="libraryType" aria-label="Type filter">
+              <option value="all" data-i18n="allTypes">All types</option>
+              <option value="article">Article</option>
+              <option value="conference-paper">Conference</option>
+              <option value="dissertation">Thesis</option>
+              <option value="manual" data-i18n="typeManual">Manual</option>
+              <option value="repository" data-i18n="typeRepo">Repository</option>
+              <option value="other" data-i18n="typeOther">Other</option>
+            </select>
+          </div>
+        </div>
+        <div id="libraryList" class="library-list"></div>
+        <div class="pagination">
+          <button id="pagePrev" class="text-btn" data-i18n="prev">← Prev</button>
+          <span id="pageInfo" class="muted"></span>
+          <button id="pageNext" class="text-btn" data-i18n="next">Next →</button>
+        </div>
+      </div>
+
+      <div id="tabAbout" class="tab-panel">
+        <div class="about-content" id="aboutContent"></div>
+      </div>
+    </aside>
+
+    <div class="view-controls glass" role="group" aria-label="View controls">
+      <button id="btnReset" class="icon-btn" data-i18n-title="resetView" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="btnRotate" class="icon-btn active" data-i18n-title="toggleRotate" title="Toggle rotation" aria-label="Toggle rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/></svg></button>
+      <button id="btnLabels" class="icon-btn active" data-i18n-title="toggleLabels" title="Toggle labels" aria-label="Toggle labels">Aa</button>
+      <button id="btnFocus" class="icon-btn" data-i18n-title="focusSelected" title="Focus selected" aria-label="Focus selected"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="loading-ring"></div>
+      <div class="loading-text"><strong data-i18n="loadingTitle">Assembling the atlas</strong><span data-i18n="loadingBody">1,514 nodes · 7,599 links</span></div>
+    </div>
+  </div>
+
+  <script src="assets/three.min.js"></script>
+  <script src="assets/OrbitControls.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
